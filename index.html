@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Support & CCNA Network Hub</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-toast {
+      animation: slideUpFade 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="terminal" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">IT Support &amp; CCNA Hub</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">Windows CMD, PowerShell, Cisco IOS &amp; Troubleshooting</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" aria-label="Main views">
+        <button id="nav-problems" data-tab="problems" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="wrench" class="w-4 h-4"></i>
+          <span>Problem Solver</span>
+          <span id="badge-problems" class="text-xs px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+        </button>
+        <button id="nav-commands" data-tab="commands" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="square-terminal" class="w-4 h-4"></i>
+          <span>CMD &amp; Cisco IOS</span>
+          <span id="badge-commands" class="text-xs px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+        </button>
+        <button id="nav-ccna-tools" data-tab="ccna-tools" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="network" class="w-4 h-4"></i>
+          <span>CCNA Tools</span>
+        </button>
+        <button id="nav-saved" data-tab="saved" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <span>My Toolkit</span>
+          <span id="badge-saved" class="text-xs px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-open-add" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Add Custom</span>
+        </button>
+        <button id="btn-theme-toggle" title="Toggle dark mode" aria-label="Toggle dark mode" class="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+          <i id="icon-theme" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tabs -->
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 bg-slate-50/80 dark:bg-slate-900/80">
+      <button data-tab="problems" class="tab-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition">
+        <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
+        <span>Problems</span>
+      </button>
+      <button data-tab="commands" class="tab-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition">
+        <i data-lucide="square-terminal" class="w-3.5 h-3.5"></i>
+        <span>CLI</span>
+      </button>
+      <button data-tab="ccna-tools" class="tab-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition">
+        <i data-lucide="network" class="w-3.5 h-3.5"></i>
+        <span>CCNA</span>
+      </button>
+      <button data-tab="saved" class="tab-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition">
+        <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+        <span>Toolkit</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Search Section -->
+  <section class="bg-gradient-to-b from-indigo-50/80 via-white to-slate-50 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <div class="text-center max-w-2xl mx-auto mb-5">
+        <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Search any IT Support issue, CCNA lab, CMD, or Cisco IOS command
+        </h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Step-by-step checklists, copy-ready Windows &amp; Cisco CLI commands, subnet calculator, and ticket notes.
+        </p>
+      </div>
+
+      <!-- Search Input -->
+      <div class="relative max-w-3xl mx-auto">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+          <i data-lucide="search" class="w-5 h-5"></i>
+        </div>
+        <input
+          id="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Search problem or CLI: e.g. VLAN, OSPF, NAT, ACL, no internet, printer, BSOD, onboarding, ipconfig..."
+          class="w-full pl-11 pr-24 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm sm:text-base text-slate-900 dark:text-white placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+        />
+        <div class="absolute inset-y-0 right-2 flex items-center gap-1.5">
+          <button id="btn-clear-search" class="hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Clear search" aria-label="Clear search">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <kbd class="hidden sm:inline-flex items-center px-2 py-1 text-xs font-mono text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">/</kbd>
+        </div>
+      </div>
+
+      <!-- Quick Symptom Chips -->
+      <div class="mt-4 flex items-center justify-center flex-wrap gap-2 max-w-4xl mx-auto" id="quick-chips">
+        <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">Common issues:</span>
+        <button data-query="no internet" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">No Internet</button>
+        <button data-query="slow" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Slow PC</button>
+        <button data-query="printer" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Printer Stuck</button>
+        <button data-query="bsod" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">BSOD / Crash</button>
+        <button data-query="wifi password" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Wi-Fi Password</button>
+        <button data-query="disk 100%" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Disk 100%</button>
+        <button data-query="windows update" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Windows Update</button>
+        <button data-query="boot" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Won't Boot</button>
+        <button data-query="vlan" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">VLAN / Trunk</button>
+        <button data-query="ospf" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">OSPF</button>
+        <button data-query="nat" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">NAT / PAT</button>
+        <button data-query="acl" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">ACL / SSH</button>
+        <button data-query="onboarding" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Onboarding</button>
+        <button data-query="automatic repair" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Auto Repair Loop</button>
+        <button data-query="hanged" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">System Hanged</button>
+        <button data-query="black screen" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Black Screen</button>
+        <button data-query="overheating" class="quick-chip text-xs px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Overheating</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Filter Bar -->
+    <div id="filter-bar" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0" id="category-pills">
+        <!-- Injected dynamically -->
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 shrink-0">
+        <select id="shell-filter" class="hidden px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="All">All Shells</option>
+          <option value="CMD">Windows CMD</option>
+          <option value="PowerShell">PowerShell</option>
+          <option value="Cisco IOS">Cisco IOS</option>
+        </select>
+        <label id="admin-filter-wrap" class="hidden inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+          <input id="toggle-admin-only" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>Admin / Priv Only</span>
+        </label>
+        <span id="results-count" class="text-xs font-medium text-slate-500 dark:text-slate-400"></span>
+      </div>
+    </div>
+
+    <!-- Cross-tab hint when searching -->
+    <div id="cross-search-banner" class="hidden mb-5 px-4 py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+      <span id="cross-search-text" class="text-indigo-800 dark:text-indigo-200"></span>
+      <button id="cross-search-btn" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"></button>
+    </div>
+
+    <!-- VIEW 1: Problem Solver -->
+    <section id="view-problems" class="space-y-4">
+      <div id="problems-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Problem cards injected dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: CMD & PowerShell Directory -->
+    <section id="view-commands" class="hidden space-y-4">
+      <div id="commands-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        <!-- Command cards injected dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 2B: CCNA & Network Engineering Tools -->
+    <section id="view-ccna-tools" class="hidden space-y-6">
+      <!-- IPv4 Subnet Calculator -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="calculator" class="w-5 h-5 text-indigo-500"></i>
+              <span>IPv4 Subnet &amp; Cisco Wildcard Calculator</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Instant Network ID, Broadcast, Usable Range, Subnet Mask, and Cisco ACL/OSPF Wildcard Mask.</p>
+          </div>
+          <button id="btn-copy-subnet" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition shrink-0">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Summary</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div class="sm:col-span-2">
+            <label for="subnet-ip" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">IPv4 Address</label>
+            <input id="subnet-ip" type="text" value="192.168.10.45" placeholder="e.g. 192.168.10.45" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="subnet-cidr" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Prefix Length (CIDR)</label>
+            <select id="subnet-cidr" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+        </div>
+
+        <div id="subnet-error" class="hidden mb-3 px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs font-medium text-rose-700 dark:text-rose-300"></div>
+
+        <div id="subnet-results" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Common Ports & Protocols + OSI Layer Troubleshooting -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Common Ports Reference -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-500"></i>
+              <span>Well-Known Ports &amp; Protocols</span>
+            </h3>
+            <input id="port-filter" type="text" placeholder="Filter port/protocol..." class="w-40 sm:w-48 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div class="overflow-x-auto max-h-96 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 dark:bg-slate-950 text-slate-600 dark:text-slate-400 sticky top-0">
+                <tr>
+                  <th class="px-3 py-2 font-semibold">Port</th>
+                  <th class="px-3 py-2 font-semibold">Proto</th>
+                  <th class="px-3 py-2 font-semibold">Service</th>
+                  <th class="px-3 py-2 font-semibold">Use Case</th>
+                </tr>
+              </thead>
+              <tbody id="ports-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- OSI Model Troubleshooting Map -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2 mb-3">
+            <i data-lucide="layers" class="w-4 h-4 text-sky-500"></i>
+            <span>OSI 7-Layer Troubleshooting Map</span>
+          </h3>
+          <div id="osi-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: My Toolkit (Saved + Custom + Import/Export) -->
+    <section id="view-saved" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">Your Personal IT Toolkit</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Pinned guides, bookmarked commands, and custom fixes are saved locally in your browser.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-export-json" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export JSON</span>
+          </button>
+          <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition cursor-pointer">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Import JSON</span>
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
+          <i data-lucide="wrench" class="w-4 h-4 text-indigo-500"></i>
+          <span>Pinned &amp; Custom Troubleshooting Guides</span>
+        </h4>
+        <div id="saved-problems-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <div>
+        <h4 class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
+          <i data-lucide="square-terminal" class="w-4 h-4 text-emerald-500"></i>
+          <span>Bookmarked &amp; Custom Commands</span>
+        </h4>
+        <div id="saved-commands-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden text-center py-14 px-4 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+      <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-6 h-6"></i>
+      </div>
+      <h3 class="text-base font-semibold text-slate-900 dark:text-white">No matching solutions found</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+        Try a broader keyword (like "network", "disk", "printer", or "boot"), clear your category filter, or add your own custom fix.
+      </p>
+      <div class="mt-4 flex items-center justify-center gap-2">
+        <button id="btn-reset-filters" class="px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition">Reset Search &amp; Filters</button>
+        <button id="btn-empty-add" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition">Add Custom Fix</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Problem Detail Modal -->
+  <div id="problem-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5" id="modal-badges"></div>
+          <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug"></h3>
+          <p id="modal-summary" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1"></p>
+        </div>
+        <button id="btn-close-problem-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="px-5 py-2.5 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 flex-1">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 shrink-0" id="modal-progress-label">0 / 0 steps done</span>
+          <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="modal-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="btn-reset-steps" class="text-xs font-medium text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 transition shrink-0">Reset checks</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="modal-steps-container" class="p-5 overflow-y-auto space-y-3.5 flex-1">
+        <!-- Steps rendered dynamically -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-copy-ticket-notes" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            <span>Copy Ticket Notes</span>
+          </button>
+          <button id="btn-copy-all-cmds" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="terminal" class="w-4 h-4"></i>
+            <span>Copy All Commands</span>
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-modal-bookmark" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition"></button>
+          <button id="btn-modal-delete-custom" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-rose-300 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Fix / Command Modal -->
+  <div id="add-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="add-modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Add Custom Entry</h3>
+        <button id="btn-close-add-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Type Switcher -->
+      <div class="px-5 pt-4">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button id="add-type-problem" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Troubleshooting Guide</button>
+          <button id="add-type-command" type="button" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition">CMD / PowerShell Command</button>
+        </div>
+      </div>
+
+      <!-- Form: Problem -->
+      <form id="form-add-problem" class="p-5 overflow-y-auto space-y-3.5 flex-1">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Problem Title *</label>
+          <input id="input-prob-title" required type="text" placeholder="e.g., VPN Error 789 on Windows 11" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <select id="input-prob-category" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="PC & Laptop Repair">PC &amp; Laptop Repair</option>
+              <option value="Network">Network</option>
+              <option value="CCNA Switching">CCNA Switching</option>
+              <option value="CCNA Routing">CCNA Routing</option>
+              <option value="CCNA Services & Security">CCNA Services &amp; Security</option>
+              <option value="IT Support Ops">IT Support Ops</option>
+              <option value="System & Speed">System &amp; Speed</option>
+              <option value="Repair & Boot">Repair &amp; Boot</option>
+              <option value="Disk & Files">Disk &amp; Files</option>
+              <option value="Printers & Hardware">Printers &amp; Hardware</option>
+              <option value="Security & Users">Security &amp; Users</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Estimated Time</label>
+            <input id="input-prob-time" type="text" value="5 min" placeholder="e.g., 5–10 min" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Symptoms / Summary *</label>
+          <input id="input-prob-summary" required type="text" placeholder="Short description of what the user sees" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Steps (one per line; optionally add | command after a step) *</label>
+          <textarea id="input-prob-steps" required rows="5" placeholder="Restart the IKE and AuthIP IPsec service | net stop IKEEXT && net start IKEEXT&#10;Flush DNS cache | ipconfig /flushdns&#10;Reconnect to the corporate VPN client" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="pt-1 flex justify-end gap-2">
+          <button type="button" id="btn-cancel-prob" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">Save Guide</button>
+        </div>
+      </form>
+
+      <!-- Form: Command -->
+      <form id="form-add-command" class="hidden p-5 overflow-y-auto space-y-3.5 flex-1">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Command Syntax *</label>
+          <input id="input-cmd-code" required type="text" placeholder="e.g., gpresult /r" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <select id="input-cmd-category" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="PC & Laptop Repair">PC &amp; Laptop Repair</option>
+              <option value="Network">Network</option>
+              <option value="CCNA Switching">CCNA Switching</option>
+              <option value="CCNA Routing">CCNA Routing</option>
+              <option value="CCNA Services & Security">CCNA Services &amp; Security</option>
+              <option value="IT Support Ops">IT Support Ops</option>
+              <option value="System & Speed">System &amp; Speed</option>
+              <option value="Repair & Boot">Repair &amp; Boot</option>
+              <option value="Disk & Files">Disk &amp; Files</option>
+              <option value="Printers & Hardware">Printers &amp; Hardware</option>
+              <option value="Security & Users">Security &amp; Users</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Shell</label>
+            <select id="input-cmd-shell" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="CMD">CMD</option>
+              <option value="PowerShell">PowerShell</option>
+              <option value="Cisco IOS">Cisco IOS</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">What it does *</label>
+          <input id="input-cmd-desc" required type="text" placeholder="Displays Resultant Set of Policy (RSoP) for current user/computer" class="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+          <input id="input-cmd-admin" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          <span>Requires Administrator privileges</span>
+        </label>
+        <div class="pt-1 flex justify-end gap-2">
+          <button type="button" id="btn-cancel-cmd" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">Save Command</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // 1. BUILT-IN IT SUPPORT KNOWLEDGE BASE (PROBLEMS & COMMANDS)
+    // =========================================================
+    const CATEGORIES = [
+      'All',
+      'PC & Laptop Repair',
+      'Network',
+      'CCNA Switching',
+      'CCNA Routing',
+      'CCNA Services & Security',
+      'IT Support Ops',
+      'System & Speed',
+      'Repair & Boot',
+      'Disk & Files',
+      'Printers & Hardware',
+      'Security & Users'
+    ];
+
+    const DEFAULT_PROBLEMS = [
+      {
+        id: 'prob-no-internet',
+        title: 'No Internet / DNS Resolution Failed',
+        category: 'Network',
+        time: '5 min',
+        severity: 'High',
+        summary: 'Connected to Wi-Fi or Ethernet but websites will not load, or shows "DNS_PROBE_FINISHED_NO_INTERNET".',
+        keywords: ['no internet', 'dns', 'wifi connected no internet', 'ipconfig', 'winsock', 'network reset', 'offline', 'ethernet'],
+        steps: [
+          { text: 'Check current IP configuration and default gateway to verify DHCP lease.', cmd: 'ipconfig /all', admin: false },
+          { text: 'Test basic connectivity to router and public DNS (Google 8.8.8.8).', cmd: 'ping 8.8.8.8 -n 4', admin: false },
+          { text: 'Release and renew the IPv4 address from DHCP.', cmd: 'ipconfig /release && ipconfig /renew', admin: true },
+          { text: 'Flush stale DNS resolver cache.', cmd: 'ipconfig /flushdns', admin: true },
+          { text: 'Reset Winsock catalog and TCP/IP stack (requires reboot).', cmd: 'netsh winsock reset && netsh int ip reset', admin: true },
+          { text: 'Restart the PC and verify web access via nslookup.', cmd: 'nslookup google.com', admin: false }
+        ]
+      },
+      {
+        id: 'prob-slow-pc',
+        title: 'PC Running Very Slow / High CPU Usage',
+        category: 'System & Speed',
+        time: '10 min',
+        severity: 'Medium',
+        summary: 'System freezes, apps lag, fan runs loud, or Task Manager shows sustained high CPU/RAM.',
+        keywords: ['slow pc', 'lag', 'freeze', 'high cpu', 'ram', 'startup', 'temp files', 'performance', 'sluggish'],
+        steps: [
+          { text: 'List running processes sorted by memory/CPU to spot runaway tasks.', cmd: 'tasklist /svc', admin: false },
+          { text: 'Open Task Manager directly to inspect CPU, Memory, and Startup impact.', cmd: 'taskmgr', admin: false },
+          { text: 'Clear user temporary files to free space and reduce clutter.', cmd: 'del /q /f /s %TEMP%\\*', admin: false },
+          { text: 'Check system uptime (long uptimes with Fast Startup can cause memory leaks).', cmd: 'systeminfo | find "System Boot Time"', admin: false },
+          { text: 'Run Disk Cleanup utility for Windows Update cache and old files.', cmd: 'cleanmgr', admin: true },
+          { text: 'Perform a full clean reboot (bypasses Fast Startup hibernation).', cmd: 'shutdown /r /t 0', admin: true }
+        ]
+      },
+      {
+        id: 'prob-printer-stuck',
+        title: 'Printer Queue Stuck / Print Spooler Error',
+        category: 'Printers & Hardware',
+        time: '3 min',
+        severity: 'Medium',
+        summary: 'Print jobs stuck on "Deleting" or "Printing", or printer shows offline despite being powered on.',
+        keywords: ['printer', 'spooler', 'print queue', 'stuck printing', 'cannot print', 'offline printer'],
+        steps: [
+          { text: 'Stop the Windows Print Spooler service.', cmd: 'net stop spooler', admin: true },
+          { text: 'Delete all stuck spool files from the Windows PRN queue folder.', cmd: 'del /Q /F /S "%systemroot%\\System32\\spool\\PRINTERS\\*.*"', admin: true },
+          { text: 'Restart the Print Spooler service.', cmd: 'net start spooler', admin: true },
+          { text: 'Verify installed printers and port status.', cmd: 'wmic printer get Name,PortName,WorkOffline', admin: false },
+          { text: 'Open Devices & Printers control panel to confirm the default printer is online.', cmd: 'control printers', admin: false }
+        ]
+      },
+      {
+        id: 'prob-disk-100',
+        title: '100% Disk Usage in Task Manager',
+        category: 'Disk & Files',
+        time: '10 min',
+        severity: 'High',
+        summary: 'Windows becomes unresponsive while Disk active time stays pinned at 100%.',
+        keywords: ['disk 100%', '100 disk', 'slow hard drive', 'sysmain', 'superfetch', 'wsearch', 'chkdsk'],
+        steps: [
+          { text: 'Open Resource Monitor to identify the exact process and file hammering the disk.', cmd: 'resmon', admin: false },
+          { text: 'Temporarily stop Windows Search indexing to test if disk usage drops.', cmd: 'net stop "WSearch"', admin: true },
+          { text: 'Temporarily stop SysMain (Superfetch) on older HDD systems.', cmd: 'net stop "SysMain"', admin: true },
+          { text: 'Check drive SMART health status to rule out a failing disk.', cmd: 'wmic diskdrive get model,status', admin: false },
+          { text: 'Schedule a full file system & bad-sector check on next reboot.', cmd: 'chkdsk C: /f /r', admin: true }
+        ]
+      },
+      {
+        id: 'prob-corrupted-files',
+        title: 'Corrupted Windows System Files / Start Menu Broken',
+        category: 'Repair & Boot',
+        time: '15 min',
+        severity: 'High',
+        summary: 'System apps crash, Settings or Start Menu will not open, or DLL missing errors appear.',
+        keywords: ['corrupted', 'sfc', 'dism', 'start menu broken', 'dll missing', 'system files', 'repair windows'],
+        steps: [
+          { text: 'Check the Windows component store for corruption.', cmd: 'dism /online /cleanup-image /checkhealth', admin: true },
+          { text: 'Repair the Windows image using Windows Update servers.', cmd: 'dism /online /cleanup-image /restorehealth', admin: true },
+          { text: 'Scan and replace corrupted protected system files.', cmd: 'sfc /scannow', admin: true },
+          { text: 'Review SFC log entries if any files could not be repaired.', cmd: 'findstr /c:"[SR]" %windir%\\Logs\\CBS\\CBS.log > "%userprofile%\\Desktop\\sfcdetails.txt"', admin: true },
+          { text: 'Restart Windows Explorer if taskbar or Start Menu is frozen.', cmd: 'taskkill /f /im explorer.exe && start explorer.exe', admin: false }
+        ]
+      },
+      {
+        id: 'prob-bsod',
+        title: 'Blue Screen of Death (BSOD) / Random Crashes',
+        category: 'Repair & Boot',
+        time: '15 min',
+        severity: 'High',
+        summary: 'Sudden blue screen errors (CRITICAL_PROCESS_DIED, MEMORY_MANAGEMENT, DRIVER_IRQL_NOT_LESS_OR_EQUAL).',
+        keywords: ['bsod', 'blue screen', 'crash', 'minidump', 'memory', 'driver', 'stop code', 'reboot loop'],
+        steps: [
+          { text: 'Check recent critical crash events (Event ID 41 / BugCheck) in System log.', cmd: 'wevtutil qe System /q:"*[System[(Level=1 or EventID=1001)]]" /c:5 /rd:true /f:text', admin: true },
+          { text: 'Check if minidump crash logs exist for analysis.', cmd: 'dir C:\\Windows\\Minidump', admin: false },
+          { text: 'Launch Windows Memory Diagnostic to test RAM sticks on reboot.', cmd: 'mdsched.exe', admin: true },
+          { text: 'List all third-party installed drivers to spot outdated or faulty ones.', cmd: 'driverquery /v /fo table', admin: false },
+          { text: 'Repair system integrity with DISM and SFC.', cmd: 'dism /online /cleanup-image /restorehealth && sfc /scannow', admin: true }
+        ]
+      },
+      {
+        id: 'prob-windows-update',
+        title: 'Windows Update Stuck / Download Error (0x8007...)',
+        category: 'Repair & Boot',
+        time: '10 min',
+        severity: 'Medium',
+        summary: 'Updates stuck at 0% or 99%, or failing repeatedly with 0x80070005 / 0x80240034 errors.',
+        keywords: ['windows update', 'update stuck', '0x80070005', '0x80240034', 'softwaredistribution', 'wuauserv', 'bits'],
+        steps: [
+          { text: 'Stop Windows Update, BITS, Cryptographic, and MSI Installer services.', cmd: 'net stop wuauserv && net stop cryptSvc && net stop bits && net stop msiserver', admin: true },
+          { text: 'Rename SoftwareDistribution and Catroot2 folders to clear corrupted update cache.', cmd: 'ren C:\\Windows\\SoftwareDistribution SoftwareDistribution.old && ren C:\\Windows\\System32\\catroot2 Catroot2.old', admin: true },
+          { text: 'Restart the update services.', cmd: 'net start wuauserv && net start cryptSvc && net start bits && net start msiserver', admin: true },
+          { text: 'Trigger a fresh Windows Update scan.', cmd: 'usoclient StartScan', admin: true }
+        ]
+      },
+      {
+        id: 'prob-wifi-password',
+        title: 'Find Saved Wi-Fi Passwords & Adapter Diagnostics',
+        category: 'Network',
+        time: '2 min',
+        severity: 'Low',
+        summary: 'Retrieve a forgotten Wi-Fi security key stored on the PC or inspect wireless signal drops.',
+        keywords: ['wifi password', 'wlan', 'wireless key', 'netsh', 'signal', 'ssid', 'forgot wifi'],
+        steps: [
+          { text: 'List all saved Wi-Fi profiles on the computer.', cmd: 'netsh wlan show profiles', admin: false },
+          { text: 'Reveal the saved password in clear text (replace WiFiName with exact profile).', cmd: 'netsh wlan show profile name="WiFiName" key=clear | findstr "Key Content"', admin: true },
+          { text: 'Inspect live Wi-Fi signal strength, channel, and radio type.', cmd: 'netsh wlan show interfaces', admin: false },
+          { text: 'Generate a detailed 3-day HTML wireless diagnostic report.', cmd: 'netsh wlan show wlanreport', admin: true }
+        ]
+      },
+      {
+        id: 'prob-rdp',
+        title: 'Remote Desktop (RDP) Not Connecting',
+        category: 'Network',
+        time: '5 min',
+        severity: 'Medium',
+        summary: 'Cannot connect to remote PC via mstsc; timeout or credentials rejected.',
+        keywords: ['rdp', 'remote desktop', 'mstsc', '3389', 'port', 'remote', 'firewall'],
+        steps: [
+          { text: 'Verify the target host is reachable over the network.', cmd: 'ping TARGET_IP -n 4', admin: false },
+          { text: 'Test whether TCP port 3389 is open on the target machine (PowerShell).', cmd: 'powershell -Command "Test-NetConnection -ComputerName TARGET_IP -Port 3389"', admin: false },
+          { text: 'On the target PC, confirm Remote Desktop service (TermService) is running.', cmd: 'sc query TermService', admin: false },
+          { text: 'Enable Windows Firewall rule for Remote Desktop on the target PC.', cmd: 'netsh advfirewall firewall set rule group="remote desktop" new enable=Yes', admin: true },
+          { text: 'Launch Remote Desktop Client.', cmd: 'mstsc /v:TARGET_IP', admin: false }
+        ]
+      },
+      {
+        id: 'prob-boot-repair',
+        title: 'Windows Won\'t Boot / BCD or Bootloader Error',
+        category: 'Repair & Boot',
+        time: '15 min',
+        severity: 'High',
+        summary: 'PC boots to "Bootmgr is missing", "Inaccessible Boot Device", or Automatic Repair loop (run from WinRE CMD).',
+        keywords: ['wont boot', 'bootrec', 'bcd', 'winre', 'automatic repair', 'inaccessible boot device', 'startup repair'],
+        steps: [
+          { text: 'Boot into Windows Recovery Environment (WinRE) > Troubleshoot > Advanced Options > Command Prompt.', cmd: 'diskpart', admin: true },
+          { text: 'Repair Master Boot Record and write a new boot sector (Legacy/MBR systems).', cmd: 'bootrec /fixmbr && bootrec /fixboot', admin: true },
+          { text: 'Scan disks for Windows installations and rebuild Boot Configuration Data (BCD).', cmd: 'bootrec /scanos && bootrec /rebuildbcd', admin: true },
+          { text: 'For UEFI/GPT systems, recreate EFI boot files on the system partition (replace C: if needed).', cmd: 'bcdboot C:\\Windows', admin: true },
+          { text: 'Run offline disk check on the Windows OS volume.', cmd: 'chkdsk C: /f', admin: true }
+        ]
+      },
+      {
+        id: 'prob-domain-gpo',
+        title: 'Group Policy / Active Directory Sync Issues',
+        category: 'Security & Users',
+        time: '5 min',
+        severity: 'Medium',
+        summary: 'Mapped drives, software policies, or user permissions from Active Directory are not applying.',
+        keywords: ['gpo', 'group policy', 'gpupdate', 'active directory', 'domain', 'whoami', 'gpresult', 'kerberos'],
+        steps: [
+          { text: 'Check logged-in user, domain, security groups, and privileges.', cmd: 'whoami /all', admin: false },
+          { text: 'Verify secure channel trust relationship with the Domain Controller.', cmd: 'nltest /sc_verify:YOURDOMAIN', admin: true },
+          { text: 'Force an immediate refresh of Computer and User Group Policies.', cmd: 'gpupdate /force', admin: true },
+          { text: 'Generate an HTML report of applied Group Policy Objects (RSoP).', cmd: 'gpresult /h "%userprofile%\\Desktop\\gporeport.html"', admin: true },
+          { text: 'Purge stale Kerberos tickets if group membership recently changed.', cmd: 'klist purge', admin: false }
+        ]
+      },
+      {
+        id: 'prob-battery-health',
+        title: 'Laptop Battery Draining Fast / Not Charging Fully',
+        category: 'Printers & Hardware',
+        time: '5 min',
+        severity: 'Low',
+        summary: 'Laptop battery drops quickly, shuts off early, or needs capacity verification for warranty replacement.',
+        keywords: ['battery', 'powercfg', 'drain', 'laptop', 'charging', 'energy', 'sleep'],
+        steps: [
+          { text: 'Generate a full Battery Health Report comparing Design Capacity vs Full Charge Capacity.', cmd: 'powercfg /batteryreport /output "%userprofile%\\Desktop\\battery-report.html"', admin: true },
+          { text: 'Run a 60-second system energy efficiency trace to find power-hungry apps/drivers.', cmd: 'powercfg /energy /output "%userprofile%\\Desktop\\energy-report.html"', admin: true },
+          { text: 'Check what devices or timers woke the laptop from sleep.', cmd: 'powercfg /lastwake', admin: false },
+          { text: 'Inspect active power plan settings.', cmd: 'powercfg /list', admin: false }
+        ]
+      },
+      {
+        id: 'prob-shared-folder',
+        title: 'Shared Folder / Network Drive Access Denied',
+        category: 'Network',
+        time: '5 min',
+        severity: 'Medium',
+        summary: 'Cannot map network drive, "Multiple connections to a server are not allowed", or credential cache conflicts.',
+        keywords: ['shared folder', 'network drive', 'smb', 'net use', 'access denied', 'mapped drive', 'nas'],
+        steps: [
+          { text: 'List all currently mapped network drives and SMB sessions.', cmd: 'net use', admin: false },
+          { text: 'Clear cached network connections to resolve credential conflicts.', cmd: 'net use * /delete /y', admin: false },
+          { text: 'Test reachability to the file server on SMB port 445.', cmd: 'powershell -Command "Test-NetConnection -ComputerName SERVER_NAME -Port 445"', admin: false },
+          { text: 'Map the shared folder manually with fresh credentials.', cmd: 'net use Z: \\\\SERVER_NAME\\ShareName /persistent:yes', admin: false },
+          { text: 'Open Windows Credential Manager to remove old saved passwords.', cmd: 'control /name Microsoft.CredentialManager', admin: false }
+        ]
+      },
+      {
+        id: 'prob-raw-usb',
+        title: 'USB / External Drive Not Showing or RAW Format',
+        category: 'Disk & Files',
+        time: '8 min',
+        severity: 'Medium',
+        summary: 'External HDD or flash drive plugs in without a drive letter, or asks to format before use.',
+        keywords: ['usb', 'external drive', 'raw', 'diskpart', 'drive letter', 'flash drive', 'not recognized'],
+        steps: [
+          { text: 'Open Disk Management GUI to check if the drive is detected without a drive letter.', cmd: 'diskmgmt.msc', admin: true },
+          { text: 'List all physical disks and volumes via DiskPart.', cmd: 'echo list disk & echo list volume | diskpart', admin: true },
+          { text: 'Attempt non-destructive file system repair on the drive (replace E: with target letter).', cmd: 'chkdsk E: /f', admin: true },
+          { text: 'Open Device Manager to scan for hardware changes or reinstall USB Root Hub drivers.', cmd: 'devmgmt.msc', admin: true }
+        ]
+      },
+      {
+        id: 'prob-malware-check',
+        title: 'Suspicious Processes / Malware & Port Audit',
+        category: 'Security & Users',
+        time: '10 min',
+        severity: 'High',
+        summary: 'Unknown popups, unexpected outbound connections, or suspected unauthorized remote access.',
+        keywords: ['malware', 'virus', 'hacked', 'netstat', 'suspicious', 'ports', 'defender', 'security'],
+        steps: [
+          { text: 'List all active network connections with owning Process IDs (PIDs).', cmd: 'netstat -ano', admin: true },
+          { text: 'Identify the executable name for a suspicious PID (replace 1234).', cmd: 'tasklist /fi "PID eq 1234"', admin: false },
+          { text: 'Run an immediate Microsoft Defender quick scan via CLI.', cmd: '"%ProgramFiles%\\Windows Defender\\MpCmdRun.exe" -Scan -ScanType 1', admin: true },
+          { text: 'Check local user accounts for unauthorized additions.', cmd: 'net user', admin: false },
+          { text: 'Inspect local Administrators group membership.', cmd: 'net localgroup Administrators', admin: false }
+        ]
+      },
+      {
+        id: 'prob-activation',
+        title: 'Windows Activation / License Key Errors',
+        category: 'Security & Users',
+        time: '4 min',
+        severity: 'Low',
+        summary: '"Activate Windows" watermark appears or KMS/MAK activation fails.',
+        keywords: ['activation', 'license', 'slmgr', 'product key', 'kms', 'watermark'],
+        steps: [
+          { text: 'Display detailed current Windows license and activation status.', cmd: 'slmgr /dlv', admin: true },
+          { text: 'Check license expiration date (useful for volume KMS licenses).', cmd: 'slmgr /xpr', admin: false },
+          { text: 'Retrieve OEM embedded motherboard product key (if present).', cmd: 'wmic path softwarelicensingservice get OA3xOriginalProductKey', admin: true },
+          { text: 'Force online reactivation attempt.', cmd: 'slmgr /ato', admin: true }
+        ]
+      },
+      // === CCNA SWITCHING ===
+      {
+        id: 'ccna-vlan-trunk',
+        title: 'CCNA: Configure VLANs, Access Ports & 802.1Q Trunks',
+        category: 'CCNA Switching',
+        time: '10 min',
+        severity: 'High',
+        summary: 'Segment LAN traffic into VLANs, assign access ports, and configure switch-to-switch 802.1Q trunk links.',
+        keywords: ['ccna', 'vlan', 'trunk', '802.1q', 'switchport', 'native vlan', 'access port', 'cisco switch', 'switching'],
+        steps: [
+          { text: 'Enter global config and create VLANs with descriptive names.', cmd: 'conf t\nvlan 10\n name SALES\nvlan 20\n name IT_SUPPORT\nexit', admin: true },
+          { text: 'Assign end-user switch ports to access mode and bind them to VLAN 10.', cmd: 'interface range fa0/1 - 12\n switchport mode access\n switchport access vlan 10\n no shutdown', admin: true },
+          { text: 'Configure uplink port as an 802.1Q trunk and restrict allowed VLANs.', cmd: 'interface gi0/1\n switchport trunk encapsulation dot1q\n switchport mode trunk\n switchport trunk allowed vlan 10,20,99\n switchport trunk native vlan 99', admin: true },
+          { text: 'Verify VLAN database and port assignments.', cmd: 'show vlan brief', admin: false },
+          { text: 'Verify active trunks, encapsulation, native VLAN, and allowed VLAN list.', cmd: 'show interfaces trunk', admin: false },
+          { text: 'Save configuration to NVRAM so it persists after reboot.', cmd: 'copy running-config startup-config', admin: true }
+        ]
+      },
+      {
+        id: 'ccna-stp',
+        title: 'CCNA: Spanning Tree Protocol (STP / Rapid-PVST+) Tuning',
+        category: 'CCNA Switching',
+        time: '8 min',
+        severity: 'High',
+        summary: 'Prevent Layer 2 switching loops, set primary/secondary root bridge, and protect access ports with PortFast & BPDU Guard.',
+        keywords: ['ccna', 'stp', 'spanning tree', 'rapid-pvst', 'root bridge', 'portfast', 'bpduguard', 'loop', 'switching'],
+        steps: [
+          { text: 'Inspect current Root Bridge ID, port roles (Root/Designated/Alternate), and states.', cmd: 'show spanning-tree', admin: false },
+          { text: 'Enable Rapid-PVST+ for faster convergence across all VLANs.', cmd: 'conf t\nspanning-tree mode rapid-pvst', admin: true },
+          { text: 'Force this core switch to be Primary Root Bridge for VLAN 10 (or set priority 4096).', cmd: 'spanning-tree vlan 10 root primary', admin: true },
+          { text: 'Enable PortFast and BPDU Guard on edge access ports to speed up DHCP and block rogue switches.', cmd: 'interface range fa0/1 - 24\n spanning-tree portfast\n spanning-tree bpduguard enable', admin: true },
+          { text: 'Verify Root Bridge election and PortFast/BPDU Guard status.', cmd: 'show spanning-tree summary', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-etherchannel',
+        title: 'CCNA: Configure EtherChannel (LACP) Link Aggregation',
+        category: 'CCNA Switching',
+        time: '8 min',
+        severity: 'Medium',
+        summary: 'Bundle multiple physical switch uplinks into one logical Port-Channel for higher bandwidth and redundancy.',
+        keywords: ['ccna', 'etherchannel', 'lacp', 'pagp', 'port-channel', 'link aggregation', 'uplink', 'switching'],
+        steps: [
+          { text: 'Verify member interfaces share identical speed, duplex, VLAN, and trunk settings.', cmd: 'show interfaces status', admin: false },
+          { text: 'Configure physical ports into Channel-Group 1 using LACP active mode.', cmd: 'conf t\ninterface range gi0/1 - 2\n channel-group 1 mode active\n no shutdown', admin: true },
+          { text: 'Apply trunking configuration on the logical Port-Channel interface.', cmd: 'interface port-channel 1\n switchport mode trunk\n switchport trunk allowed vlan 10,20,99', admin: true },
+          { text: 'Verify EtherChannel bundle status (look for SU = Layer 2 In Use, P = Bundled).', cmd: 'show etherchannel summary', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-port-security',
+        title: 'CCNA: Switch Port Security & Err-Disabled Recovery',
+        category: 'CCNA Switching',
+        time: '6 min',
+        severity: 'Medium',
+        summary: 'Limit MAC addresses per switch port to block unauthorized devices and recover ports placed in err-disabled state.',
+        keywords: ['ccna', 'port security', 'sticky mac', 'err-disabled', 'mac flooding', 'violation', 'switch security'],
+        steps: [
+          { text: 'Enable Port Security on an access port with max 2 sticky MAC addresses.', cmd: 'conf t\ninterface fa0/5\n switchport mode access\n switchport port-security\n switchport port-security maximum 2\n switchport port-security mac-address sticky\n switchport port-security violation restrict', admin: true },
+          { text: 'Check violation counters and learned secure MAC addresses.', cmd: 'show port-security interface fa0/5', admin: false },
+          { text: 'Check if any switch port is currently in err-disabled state.', cmd: 'show interfaces status err-disabled', admin: false },
+          { text: 'Manually recover an err-disabled port (or enable automatic recovery timer).', cmd: 'interface fa0/5\n shutdown\n no shutdown', admin: true },
+          { text: 'Optional: enable auto-recovery for port-security violations after 300 seconds.', cmd: 'errdisable recovery cause psecure-violation\nerrdisable recovery interval 300', admin: true }
+        ]
+      },
+      // === CCNA ROUTING ===
+      {
+        id: 'ccna-intervlan',
+        title: 'CCNA: Inter-VLAN Routing (Router-on-a-Stick & L3 SVI)',
+        category: 'CCNA Routing',
+        time: '10 min',
+        severity: 'High',
+        summary: 'Route traffic between separate VLANs using router subinterfaces or Layer 3 switch SVIs.',
+        keywords: ['ccna', 'inter-vlan', 'router on a stick', 'roas', 'svi', 'subinterface', 'dot1q', 'ip routing'],
+        steps: [
+          { text: 'Router-on-a-Stick: enable physical interface with no IP address.', cmd: 'conf t\ninterface gi0/0\n no shutdown', admin: true },
+          { text: 'Create 802.1Q subinterfaces for VLAN 10 and VLAN 20 with gateway IPs.', cmd: 'interface gi0/0.10\n encapsulation dot1Q 10\n ip address 192.168.10.1 255.255.255.0\ninterface gi0/0.20\n encapsulation dot1Q 20\n ip address 192.168.20.1 255.255.255.0', admin: true },
+          { text: 'Alternative (Layer 3 Switch): enable IP routing and configure VLAN SVIs.', cmd: 'ip routing\ninterface vlan 10\n ip address 192.168.10.1 255.255.255.0\n no shutdown', admin: true },
+          { text: 'Verify interface status and connected routes in the routing table.', cmd: 'show ip interface brief && show ip route connected', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-ospf',
+        title: 'CCNA: Configure & Troubleshoot OSPFv2 (Single Area)',
+        category: 'CCNA Routing',
+        time: '12 min',
+        severity: 'High',
+        summary: 'Configure dynamic OSPF Area 0 routing, set Router-ID, suppress unnecessary Hellos, and troubleshoot neighbor adjacencies.',
+        keywords: ['ccna', 'ospf', 'routing', 'area 0', 'neighbor', 'router-id', 'passive-interface', 'wildcard', 'dr bdr'],
+        steps: [
+          { text: 'Start OSPF process 1, assign a stable Router-ID, and advertise connected subnets.', cmd: 'conf t\nrouter ospf 1\n router-id 1.1.1.1\n network 192.168.10.0 0.0.0.255 area 0\n network 10.0.0.0 0.0.0.3 area 0', admin: true },
+          { text: 'Set LAN-facing user interfaces as passive to stop OSPF Hello broadcasts.', cmd: 'passive-interface gi0/1', admin: true },
+          { text: 'Advertise a default route to all OSPF neighbors (on edge router).', cmd: 'default-information originate', admin: true },
+          { text: 'Verify OSPF neighbor states (look for FULL/DR or FULL/BDR).', cmd: 'show ip ospf neighbor', admin: false },
+          { text: 'Inspect OSPF-learned routes (marked with "O") and interface timers if adjacency fails.', cmd: 'show ip route ospf && show ip ospf interface brief', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-static-routing',
+        title: 'CCNA: Static Routes, Default Route & Floating Static',
+        category: 'CCNA Routing',
+        time: '6 min',
+        severity: 'Medium',
+        summary: 'Configure manual static paths, gateway of last resort (0.0.0.0/0), and backup floating static routes.',
+        keywords: ['ccna', 'static route', 'default route', 'floating static', 'administrative distance', 'ip route', 'routing'],
+        steps: [
+          { text: 'Inspect current routing table to identify missing destination networks.', cmd: 'show ip route', admin: false },
+          { text: 'Add a specific static route pointing to the next-hop router IP.', cmd: 'conf t\nip route 192.168.50.0 255.255.255.0 10.0.0.2', admin: true },
+          { text: 'Configure a Default Route (Gateway of Last Resort) toward the ISP.', cmd: 'ip route 0.0.0.0 0.0.0.0 203.0.113.1', admin: true },
+          { text: 'Add a backup Floating Static Route with higher Administrative Distance (e.g., AD 5 or 115).', cmd: 'ip route 0.0.0.0 0.0.0.0 198.51.100.1 5', admin: true },
+          { text: 'Test end-to-end reachability and verify static entries ("S" / "S*").', cmd: 'show ip route static', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-hsrp',
+        title: 'CCNA: HSRP First-Hop Redundancy (Active/Standby Gateway)',
+        category: 'CCNA Routing',
+        time: '8 min',
+        severity: 'Medium',
+        summary: 'Provide redundant default gateway failover between two routers using HSRP virtual IP.',
+        keywords: ['ccna', 'hsrp', 'fhrp', 'redundancy', 'failover', 'standby', 'preempt', 'virtual ip'],
+        steps: [
+          { text: 'On Primary Router: configure HSRP group 10 with virtual IP, higher priority, and preempt.', cmd: 'conf t\ninterface gi0/1\n standby version 2\n standby 10 ip 192.168.10.1\n standby 10 priority 110\n standby 10 preempt', admin: true },
+          { text: 'On Standby Router: join HSRP group 10 with default priority (100).', cmd: 'conf t\ninterface gi0/1\n standby version 2\n standby 10 ip 192.168.10.1', admin: true },
+          { text: 'Verify Active/Standby roles, virtual IP, and virtual MAC address.', cmd: 'show standby brief', admin: false }
+        ]
+      },
+      // === CCNA SERVICES & SECURITY ===
+      {
+        id: 'ccna-nat-pat',
+        title: 'CCNA: Configure NAT / PAT (Overload) for Internet Access',
+        category: 'CCNA Services & Security',
+        time: '8 min',
+        severity: 'High',
+        summary: 'Translate private RFC 1918 LAN addresses to a public WAN interface IP using Port Address Translation (PAT).',
+        keywords: ['ccna', 'nat', 'pat', 'overload', 'inside', 'outside', 'translation', 'internet access'],
+        steps: [
+          { text: 'Mark LAN interface as NAT inside and WAN/ISP interface as NAT outside.', cmd: 'conf t\ninterface gi0/1\n ip nat inside\ninterface gi0/0\n ip nat outside', admin: true },
+          { text: 'Create a standard ACL matching internal private subnets allowed to translate.', cmd: 'access-list 1 permit 192.168.10.0 0.0.0.255', admin: true },
+          { text: 'Bind the ACL to the outside interface with PAT (overload).', cmd: 'ip nat inside source list 1 interface gi0/0 overload', admin: true },
+          { text: 'Verify live NAT translations and hit statistics.', cmd: 'show ip nat translations && show ip nat statistics', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-acl',
+        title: 'CCNA: Standard & Extended ACL Configuration & Verification',
+        category: 'CCNA Services & Security',
+        time: '8 min',
+        severity: 'High',
+        summary: 'Filter traffic by source/destination IP and TCP/UDP port while avoiding accidental lockouts from implicit deny any.',
+        keywords: ['ccna', 'acl', 'access-list', 'firewall', 'wildcard', 'permit', 'deny', 'security', 'filter'],
+        steps: [
+          { text: 'Create a named Extended ACL blocking Telnet while permitting Web (HTTP/HTTPS) and other traffic.', cmd: 'conf t\nip access-list extended BLOCK_TELNET\n deny tcp any any eq 23\n permit tcp 192.168.10.0 0.0.0.255 any eq 80\n permit tcp 192.168.10.0 0.0.0.255 any eq 443\n permit ip any any', admin: true },
+          { text: 'Apply the Extended ACL inbound on the interface closest to the source.', cmd: 'interface gi0/1\n ip access-group BLOCK_TELNET in', admin: true },
+          { text: 'Verify ACL sequence numbers and packet match counters.', cmd: 'show access-lists', admin: false },
+          { text: 'Confirm which interface and direction the ACL is applied to.', cmd: 'show ip interface gi0/1 | include access list', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-ssh-hardening',
+        title: 'CCNA: Cisco Router/Switch Initial Setup & SSHv2 Hardening',
+        category: 'CCNA Services & Security',
+        time: '8 min',
+        severity: 'High',
+        summary: 'Secure a new Cisco device with hostname, encrypted passwords, SSHv2-only remote access, and login banner.',
+        keywords: ['ccna', 'ssh', 'hardening', 'initial setup', 'vty', 'rsa', 'banner', 'enable secret', 'cisco security'],
+        steps: [
+          { text: 'Set hostname, domain name, encrypted enable secret, and local admin user.', cmd: 'conf t\nhostname CORE-SW1\nip domain-name corp.local\nenable secret StrongPass#2026\nusername netadmin privilege 15 secret AdminPass#2026\nservice password-encryption', admin: true },
+          { text: 'Generate 2048-bit RSA keys and enforce SSH version 2.', cmd: 'crypto key generate rsa modulus 2048\nip ssh version 2', admin: true },
+          { text: 'Restrict VTY remote lines to SSH only (disable insecure Telnet) using local login.', cmd: 'line vty 0 15\n transport input ssh\n login local\n exec-timeout 10 0', admin: true },
+          { text: 'Configure MOTD legal warning banner and save configuration.', cmd: 'banner motd #Authorized Personnel Only#\nend\ncopy running-config startup-config', admin: true },
+          { text: 'Verify SSH status and active sessions.', cmd: 'show ip ssh && show ssh', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-dhcp',
+        title: 'CCNA: Cisco IOS DHCP Server & IP Helper-Address (Relay)',
+        category: 'CCNA Services & Security',
+        time: '7 min',
+        severity: 'Medium',
+        summary: 'Configure automatic IP assignment on a Cisco router or forward DHCP broadcasts to a central server across VLANs.',
+        keywords: ['ccna', 'dhcp', 'ip helper-address', 'relay', 'excluded-address', 'pool', 'binding'],
+        steps: [
+          { text: 'Exclude static infrastructure IPs (gateways, servers, printers) from the pool.', cmd: 'conf t\nip dhcp excluded-address 192.168.10.1 192.168.10.20', admin: true },
+          { text: 'Create the DHCP pool with subnet, default gateway, and DNS server.', cmd: 'ip dhcp pool LAN_VLAN10\n network 192.168.10.0 255.255.255.0\n default-router 192.168.10.1\n dns-server 8.8.8.8 1.1.1.1', admin: true },
+          { text: 'Or, if using a central Windows/Linux DHCP server, add DHCP Relay on the VLAN gateway interface.', cmd: 'interface gi0/0.10\n ip helper-address 10.10.1.50', admin: true },
+          { text: 'Verify active DHCP leases and check for IP conflicts.', cmd: 'show ip dhcp binding && show ip dhcp conflict', admin: false }
+        ]
+      },
+      {
+        id: 'ccna-ipv6',
+        title: 'CCNA: IPv6 Addressing, SLAAC & Static Routing',
+        category: 'CCNA Services & Security',
+        time: '7 min',
+        severity: 'Low',
+        summary: 'Enable IPv6 routing on Cisco IOS, assign Global Unicast & Link-Local addresses, and verify neighbor discovery.',
+        keywords: ['ccna', 'ipv6', 'unicast-routing', 'link-local', 'gua', 'slaac', 'ndp'],
+        steps: [
+          { text: 'Enable IPv6 unicast routing globally on the router.', cmd: 'conf t\nipv6 unicast-routing', admin: true },
+          { text: 'Assign a Global Unicast Address (GUA) and clean Link-Local address on the interface.', cmd: 'interface gi0/0\n ipv6 address 2001:db8:acad:1::1/64\n ipv6 address fe80::1 link-local\n no shutdown', admin: true },
+          { text: 'Configure an IPv6 default route if needed.', cmd: 'ipv6 route ::/0 2001:db8:acad:2::2', admin: true },
+          { text: 'Verify IPv6 interfaces and routing table.', cmd: 'show ipv6 interface brief && show ipv6 route', admin: false }
+        ]
+      },
+      // === IT SUPPORT DAILY OPERATIONS ===
+      {
+        id: 'ops-onboarding',
+        title: 'IT Support: New Employee Onboarding & Workstation Setup',
+        category: 'IT Support Ops',
+        time: '20 min',
+        severity: 'Medium',
+        summary: 'Standard checklist for provisioning a new user laptop/desktop before Day 1 handover.',
+        keywords: ['onboarding', 'new hire', 'workstation', 'setup', 'join domain', 'entra', 'azure ad', 'intune', 'winget'],
+        steps: [
+          { text: 'Verify hardware model, serial number, and asset tag for CMDB inventory.', cmd: 'wmic csproduct get name,identifyingnumber', admin: false },
+          { text: 'Confirm domain / Entra ID (Azure AD) join and MDM enrollment status.', cmd: 'dsregcmd /status', admin: false },
+          { text: 'Update all built-in and standard business apps via Windows Package Manager.', cmd: 'winget upgrade --all --accept-source-agreements --accept-package-agreements', admin: true },
+          { text: 'Confirm BitLocker disk encryption is enabled and recovery key is backed up.', cmd: 'manage-bde -status', admin: true },
+          { text: 'Force Group Policy sync to apply corporate Wi-Fi, printers, and mapped drives.', cmd: 'gpupdate /force', admin: true },
+          { text: 'Verify Outlook, Teams, VPN client, and default printer test page before handover.', cmd: 'control printers', admin: false }
+        ]
+      },
+      {
+        id: 'ops-offboarding',
+        title: 'IT Support: Employee Offboarding & Account Deprovisioning',
+        category: 'IT Support Ops',
+        time: '15 min',
+        severity: 'High',
+        summary: 'Securely revoke access, archive user data, and prepare returned hardware for redeployment.',
+        keywords: ['offboarding', 'termination', 'disable user', 'revoke', 'backup', 'deprovision', 'exit'],
+        steps: [
+          { text: 'Disable local or Active Directory user account immediately (replace username).', cmd: 'net user username /active:no', admin: true },
+          { text: 'Back up user Desktop, Documents, and Outlook PST files to archive storage.', cmd: 'robocopy "C:\\Users\\username\\Documents" "D:\\Archive\\username\\Documents" /E /Z /R:2 /W:3', admin: true },
+          { text: 'Record BitLocker recovery key and hardware serial number before wiping.', cmd: 'manage-bde -protectors -get C:', admin: true },
+          { text: 'Verify all remote sessions/mapped drives are cleared and revoke M365/Google Workspace tokens in Admin Console.', cmd: 'net use * /delete /y', admin: false },
+          { text: 'Log returned laptop, charger, badge, and peripherals in Asset Inventory.', cmd: 'wmic bios get serialnumber', admin: false }
+        ]
+      },
+      {
+        id: 'ops-outlook-fix',
+        title: 'IT Support: Outlook Not Opening / OST Sync & Profile Error',
+        category: 'IT Support Ops',
+        time: '10 min',
+        severity: 'Medium',
+        summary: 'Microsoft Outlook hangs on "Loading Profile", fails to send/receive, or reports a corrupted OST data file.',
+        keywords: ['outlook', 'email', 'ost', 'pst', 'mail', 'office', 'm365', 'loading profile', 'autodiscover'],
+        steps: [
+          { text: 'Force-close any hung background Outlook process.', cmd: 'taskkill /f /im outlook.exe', admin: false },
+          { text: 'Test launching Outlook in Safe Mode to rule out faulty COM add-ins.', cmd: 'outlook.exe /safe', admin: false },
+          { text: 'Check Autodiscover and mail server DNS records.', cmd: 'nslookup -type=mx yourdomain.com', admin: false },
+          { text: 'Open Outlook Mail Profile Manager to create a clean profile (rebuilds OST automatically).', cmd: 'outlook.exe /manageprofiles', admin: false },
+          { text: 'Open the local Outlook data folder to rename/archive a corrupted .ost file.', cmd: 'explorer "%localappdata%\\Microsoft\\Outlook"', admin: false }
+        ]
+      },
+      {
+        id: 'ops-vpn-fix',
+        title: 'IT Support: Corporate VPN Failing (Error 789 / 809 / No Internal Access)',
+        category: 'IT Support Ops',
+        time: '8 min',
+        severity: 'High',
+        summary: 'Remote user cannot establish L2TP/IPsec/SSL VPN tunnel or connects without reaching internal servers.',
+        keywords: ['vpn', 'error 789', 'error 809', 'remote work', 'route print', 'ikeext', 'tunnel', 'split tunnel'],
+        steps: [
+          { text: 'Restart Windows IPsec and IKE services required by L2TP/IKEv2 VPNs.', cmd: 'net stop IKEEXT && net start IKEEXT && net stop PolicyAgent && net start PolicyAgent', admin: true },
+          { text: 'Test reachability to the VPN gateway on HTTPS port 443 (SSL VPN).', cmd: 'powershell -Command "Test-NetConnection -ComputerName vpn.company.com -Port 443"', admin: false },
+          { text: 'Inspect the Windows routing table to verify corporate subnets route through the VPN adapter.', cmd: 'route print', admin: false },
+          { text: 'Flush DNS cache and test internal hostname resolution.', cmd: 'ipconfig /flushdns && nslookup intranet.corp.local', admin: true }
+        ]
+      },
+      {
+        id: 'ops-bitlocker',
+        title: 'IT Support: BitLocker Recovery Screen & Encryption Management',
+        category: 'IT Support Ops',
+        time: '6 min',
+        severity: 'High',
+        summary: 'Device prompts for 48-digit BitLocker Recovery Key after BIOS/Windows update, or needs encryption audit.',
+        keywords: ['bitlocker', 'recovery key', 'encryption', 'manage-bde', 'tpm', 'bios update', 'locked drive'],
+        steps: [
+          { text: 'Check BitLocker encryption percentage and protection status across all drives.', cmd: 'manage-bde -status', admin: true },
+          { text: 'Display the 48-digit numerical recovery password (when booted into Windows).', cmd: 'manage-bde -protectors -get C:', admin: true },
+          { text: 'Suspend BitLocker for 1 reboot before performing a BIOS/firmware update.', cmd: 'manage-bde -protectors -disable C:', admin: true },
+          { text: 'Check TPM chip status via PowerShell.', cmd: 'powershell -Command "Get-Tpm"', admin: true }
+        ]
+      },
+      {
+        id: 'ops-asset-audit',
+        title: 'IT Support: Full Hardware & Network Asset Audit Script',
+        category: 'IT Support Ops',
+        time: '3 min',
+        severity: 'Low',
+        summary: 'Quickly gather PC hostname, model, serial tag, RAM, OS version, IP, and MAC address for ticketing or CMDB.',
+        keywords: ['inventory', 'asset', 'serial number', 'mac address', 'cmdb', 'audit', 'specs', 'hardware info'],
+        steps: [
+          { text: 'Get computer name, manufacturer, model, and Service Tag / Serial Number.', cmd: 'wmic csproduct get vendor,name,identifyingnumber', admin: false },
+          { text: 'Get physical MAC addresses and link speeds of all active network adapters.', cmd: 'powershell -Command "Get-NetAdapter | Select Name,Status,LinkSpeed,MacAddress"', admin: false },
+          { text: 'Check total installed RAM and CPU model.', cmd: 'wmic cpu get name && wmic computersystem get totalphysicalmemory', admin: false },
+          { text: 'Export a complete system summary to a text file on the Desktop.', cmd: 'systeminfo > "%userprofile%\\Desktop\\asset-audit.txt"', admin: false }
+        ]
+      },
+      // === PC & LAPTOP HARDWARE & SOFTWARE REPAIR ===
+      {
+        id: 'pc-auto-repair-loop',
+        title: 'PC / Laptop Stuck in Automatic Repair Loop (Preparing Automatic Repair)',
+        category: 'PC & Laptop Repair',
+        time: '15 min',
+        severity: 'High',
+        summary: 'Windows boots automatically into "Preparing Automatic Repair" or "Diagnosing your PC" loop and fails to reach the desktop.',
+        keywords: ['automatic repair', 'repairing mode', 'startup repair', 'diagnosing your pc', 'srttrail', 'boot loop', 'winre', 'laptop repair', 'pc repair'],
+        steps: [
+          { text: 'On the Automatic Repair screen, click Advanced Options > Troubleshoot > Advanced Options > Command Prompt.', cmd: 'type C:\\Windows\\System32\\LogFiles\\Srt\\SrtTrail.txt', admin: true },
+          { text: 'Read SrtTrail.txt above to spot the exact failing driver or corrupted boot file, then check and repair disk sectors on the Windows drive.', cmd: 'chkdsk C: /f /r', admin: true },
+          { text: 'Rebuild Master Boot Record, boot sector, and Boot Configuration Data (BCD).', cmd: 'bootrec /fixmbr && bootrec /fixboot && bootrec /scanos && bootrec /rebuildbcd', admin: true },
+          { text: 'Revert any broken pending Windows Updates causing the repair loop.', cmd: 'dism /image:C:\\ /cleanup-image /revertpendingactions', admin: true },
+          { text: 'Run offline System File Checker against the Windows installation.', cmd: 'sfc /scannow /offbootdir=C:\\ /offwindir=C:\\Windows', admin: true },
+          { text: 'If loop persists after repair, temporarily disable Automatic Startup Repair on boot and restart.', cmd: 'bcdedit /set {default} recoveryenabled No', admin: true }
+        ]
+      },
+      {
+        id: 'pc-system-hanged',
+        title: 'PC / Laptop Completely Hanged, Stuck or Frozen Screen',
+        category: 'PC & Laptop Repair',
+        time: '8 min',
+        severity: 'High',
+        summary: 'Mouse/keyboard stops responding, taskbar freezes, apps show "Not Responding", or screen locks up randomly.',
+        keywords: ['hanged', 'hung', 'stuck', 'frozen', 'freeze', 'not responding', 'unresponsive', 'lockup', 'explorer', 'crash'],
+        steps: [
+          { text: 'Press Win + Ctrl + Shift + B to instantly reset the Graphics/Display driver without rebooting (screen blinks & beeps once).', cmd: 'tasklist /fi "STATUS eq NOT RESPONDING"', admin: false },
+          { text: 'Force-close all frozen / "Not Responding" applications in one command.', cmd: 'taskkill /f /fi "STATUS eq NOT RESPONDING"', admin: false },
+          { text: 'Restart Windows Explorer if the taskbar, Start Menu, or desktop icons are stuck.', cmd: 'taskkill /f /im explorer.exe && start explorer.exe', admin: false },
+          { text: 'Check RAM sticks, speed, and capacity (faulty/loose RAM frequently causes sudden system freezes).', cmd: 'wmic memorychip get banklabel,capacity,speed,partnumber', admin: false },
+          { text: 'Check SSD/HDD SMART health and repair corrupted OS files causing lockups.', cmd: 'wmic diskdrive get model,status && sfc /scannow', admin: true },
+          { text: 'Run Windows Memory Diagnostic on next restart to test for bad RAM sectors.', cmd: 'mdsched.exe', admin: true }
+        ]
+      },
+      {
+        id: 'pc-bsod-stopcodes',
+        title: 'Blue Screen (BSOD) Stop Code Repair & Safe Mode Recovery',
+        category: 'PC & Laptop Repair',
+        time: '15 min',
+        severity: 'High',
+        summary: 'Fix recurring BSOD errors (CRITICAL_PROCESS_DIED, INACCESSIBLE_BOOT_DEVICE, MEMORY_MANAGEMENT, VIDEO_TDR_FAILURE, KMODE_EXCEPTION).',
+        keywords: ['blue screen', 'bsod', 'stop code', 'critical_process_died', 'inaccessible_boot_device', 'memory_management', 'video_tdr_failure', 'safe mode', 'verifier'],
+        steps: [
+          { text: 'Boot into Safe Mode (or enable Safe Mode via WinRE CMD) to bypass faulty third-party drivers.', cmd: 'bcdedit /set {default} safeboot minimal', admin: true },
+          { text: 'Reset Windows Driver Verifier in case a driver stress test is triggering boot BSODs.', cmd: 'verifier /reset', admin: true },
+          { text: 'Pull the last 5 BugCheck / Kernel-Power crash events from Windows Event Log.', cmd: 'wevtutil qe System /q:"*[System[(EventID=1001 or EventID=41)]]" /c:5 /rd:true /f:text', admin: true },
+          { text: 'Revert broken pending updates and repair system image + protected files.', cmd: 'dism /online /cleanup-image /restorehealth && sfc /scannow', admin: true },
+          { text: 'Check installed third-party drivers and remove a faulty .inf driver (replace oemXX.inf).', cmd: 'pnputil /enum-drivers', admin: true },
+          { text: 'Once stable, exit Safe Mode so Windows boots normally again.', cmd: 'bcdedit /deletevalue {default} safeboot', admin: true }
+        ]
+      },
+      {
+        id: 'pc-black-screen',
+        title: 'PC / Laptop Turns On But Black Screen / No Display',
+        category: 'PC & Laptop Repair',
+        time: '10 min',
+        severity: 'High',
+        summary: 'Power LED and fans spin up, but the screen stays completely black or shows only a mouse cursor.',
+        keywords: ['black screen', 'no display', 'blank screen', 'cursor only', 'monitor', 'gpu', 'ram reseat', 'hardware'],
+        steps: [
+          { text: 'Hardware check: unplug charger/battery, hold Power button 30 seconds (static drain), and test an external HDMI/VGA monitor.', cmd: 'displayswitch.exe /clone', admin: false },
+          { text: 'If you see a mouse cursor on black screen: press Ctrl+Shift+Esc > Run new task > restart Explorer.', cmd: 'taskkill /f /im explorer.exe && start explorer.exe', admin: false },
+          { text: 'Reset the GPU driver with Win + Ctrl + Shift + B, then inspect display adapters.', cmd: 'wmic path win32_VideoController get name,status,driverversion', admin: false },
+          { text: 'Scan for hardware changes and verify installed display drivers.', cmd: 'pnputil /scan-devices', admin: true },
+          { text: 'Hardware isolation: if BIOS logo does not appear on internal or external monitor, power off, reseat RAM sticks one-by-one, and clean RAM gold contacts.', cmd: 'devmgmt.msc', admin: false }
+        ]
+      },
+      {
+        id: 'pc-wont-power-on',
+        title: 'Laptop / Desktop Won\'t Power On (No Power / Blinking LED)',
+        category: 'PC & Laptop Repair',
+        time: '10 min',
+        severity: 'High',
+        summary: 'Pressing the power button shows no lights, no fan spin, or charging LED blinks amber/white without booting.',
+        keywords: ['no power', 'wont turn on', 'dead laptop', 'charger', 'cmos', 'psu', 'motherboard', 'hardware problem', 'power drain'],
+        steps: [
+          { text: 'Hard Power Reset (EC Reset): disconnect AC adapter, remove battery (if removable) or unplug internal battery, hold Power button for 30 seconds, reconnect charger only, and test.', cmd: '', admin: false },
+          { text: 'Check AC adapter/PSU: verify wall outlet, test with a known-good compatible charger, and inspect DC jack for looseness or bent pins.', cmd: '', admin: false },
+          { text: 'Isolate shorts: unplug all USB devices, docks, SD cards, and external monitors; test booting with bare minimum hardware.', cmd: '', admin: false },
+          { text: 'Hardware RAM/CMOS check: reseat RAM modules (test 1 stick at a time) and reset CMOS battery for 60 seconds; note any POST beep or Caps Lock blink code.', cmd: '', admin: false },
+          { text: 'Once powered on, run a battery & power-state diagnostic report to check charger/battery health.', cmd: 'powercfg /batteryreport /output "%userprofile%\\Desktop\\battery-report.html"', admin: true }
+        ]
+      },
+      {
+        id: 'pc-overheating',
+        title: 'Laptop / PC Overheating, Loud Fan & Sudden Thermal Shutdown',
+        category: 'PC & Laptop Repair',
+        time: '10 min',
+        severity: 'Medium',
+        summary: 'System feels very hot, fan runs at 100% speed constantly, performance throttles, or PC shuts off under load.',
+        keywords: ['overheating', 'hot', 'fan loud', 'thermal shutdown', 'cpu temp', 'throttling', 'cooling', 'hardware'],
+        steps: [
+          { text: 'Identify runaway processes spiking CPU usage and heat.', cmd: 'powershell -Command "Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Name,Id,CPU"', admin: false },
+          { text: 'Switch Windows power plan to Balanced to prevent constant max-clock turbo heat.', cmd: 'powercfg /setactive SCHEME_BALANCED', admin: false },
+          { text: 'Generate a 60-second Energy & Thermal Throttling report.', cmd: 'powercfg /energy /output "%userprofile%\\Desktop\\energy-report.html"', admin: true },
+          { text: 'Check ACPI thermal zone sensor readout (if exposed by BIOS/motherboard).', cmd: 'wmic /namespace:\\\\root\\wmi PATH MSAcpi_ThermalZoneTemperature get CurrentTemperature', admin: true },
+          { text: 'Hardware maintenance: blow compressed air through intake/exhaust vents, verify fan spins freely, and replace dried thermal paste if CPU exceeds 95C under normal use.', cmd: 'taskmgr', admin: false }
+        ]
+      },
+      {
+        id: 'pc-no-sound',
+        title: 'No Sound / Audio Red-X / Microphone Not Working',
+        category: 'PC & Laptop Repair',
+        time: '5 min',
+        severity: 'Low',
+        summary: 'Speakers or headphones produce no audio, volume icon shows red X, or mic is muted/undetected in Teams/Zoom.',
+        keywords: ['no sound', 'audio', 'speaker', 'microphone', 'mic', 'red x', 'audiosrv', 'headphones', 'realtek'],
+        steps: [
+          { text: 'Restart Windows Audio and Audio Endpoint Builder services.', cmd: 'net stop Audiosrv && net stop AudioEndpointBuilder && net start AudioEndpointBuilder && net start Audiosrv', admin: true },
+          { text: 'Check detected sound devices and status via WMIC.', cmd: 'wmic sounddev get name,status', admin: false },
+          { text: 'Rescan Plug-and-Play audio hardware devices.', cmd: 'pnputil /scan-devices', admin: true },
+          { text: 'Open classic Windows Sound Playback & Recording devices panel to verify default output/mic.', cmd: 'mmsys.cpl', admin: false },
+          { text: 'Run DirectX Diagnostic to check audio driver errors.', cmd: 'dxdiag', admin: false }
+        ]
+      },
+      {
+        id: 'pc-keyboard-touchpad',
+        title: 'Laptop Keyboard, Touchpad, or Webcam Not Working',
+        category: 'PC & Laptop Repair',
+        time: '6 min',
+        severity: 'Medium',
+        summary: 'Keys not typing, wrong characters, touchpad frozen, or camera shows "We can\'t find your camera" (0xA00F4244).',
+        keywords: ['keyboard', 'touchpad', 'mouse', 'webcam', 'camera', 'hid', 'driver', 'fn key', 'hardware'],
+        steps: [
+          { text: 'Hardware quick check: toggle physical Touchpad Fn key (e.g. Fn+F6/F7), webcam privacy shutter, and NumLock/Filter Keys.', cmd: '', admin: false },
+          { text: 'Scan for missing or disconnected Plug-and-Play HID/USB devices.', cmd: 'pnputil /scan-devices', admin: true },
+          { text: 'Restart the Human Interface Device (HID) service.', cmd: 'net stop hidserv && net start hidserv', admin: true },
+          { text: 'Open Device Manager to uninstall faulty Keyboard/Mice/Camera drivers (reboot reinstalls clean drivers).', cmd: 'devmgmt.msc', admin: true },
+          { text: 'Hardware isolation: test keyboard in BIOS/UEFI or an external USB keyboard—if built-in keys fail in BIOS too, the ribbon cable or keyboard module needs replacement.', cmd: 'shutdown /r /fw /t 0', admin: true }
+        ]
+      },
+      {
+        id: 'pc-wifi-missing',
+        title: 'Wi-Fi or Bluetooth Option Disappeared / Missing Adapter',
+        category: 'PC & Laptop Repair',
+        time: '6 min',
+        severity: 'High',
+        summary: 'Wi-Fi icon vanished from taskbar, Airplane mode stuck, or wireless adapter missing after sleep/update.',
+        keywords: ['wifi missing', 'bluetooth missing', 'adapter disappeared', 'wlansvc', 'airplane mode', 'wireless card', 'driver'],
+        steps: [
+          { text: 'Check whether Windows detects the wireless network interface and its admin state.', cmd: 'netsh interface show interface && netsh wlan show drivers', admin: false },
+          { text: 'Restart the WLAN AutoConfig service.', cmd: 'net stop WlanSvc && net start WlanSvc', admin: true },
+          { text: 'Trigger a hardware Plug-and-Play rescan to wake a dropped Wi-Fi/BT card.', cmd: 'pnputil /scan-devices', admin: true },
+          { text: 'Reset Winsock & TCP/IP stack if the adapter appears with a yellow warning triangle.', cmd: 'netsh winsock reset && netsh int ip reset', admin: true },
+          { text: 'Hardware reset: if still missing in Device Manager (View > Show hidden devices), perform a 30-second power drain or reseat the M.2 Wi-Fi card.', cmd: 'devmgmt.msc', admin: false }
+        ]
+      },
+      {
+        id: 'pc-hdd-not-detected',
+        title: 'Hard Drive / SSD Not Detected or "Boot Device Not Found"',
+        category: 'PC & Laptop Repair',
+        time: '12 min',
+        severity: 'High',
+        summary: 'PC shows "No Bootable Device", "Boot Device Not Found (3F0)", clicking HDD sounds, or SSD missing in Windows.',
+        keywords: ['boot device not found', '3f0', 'ssd not detected', 'hdd clicking', 'hard drive', 'nvme', 'ahci', 'diskpart', 'hardware'],
+        steps: [
+          { text: 'Check BIOS/UEFI Storage settings: confirm the SSD/HDD is detected and SATA Mode (AHCI vs RAID/VMD) & UEFI/Legacy Boot match the OS install.', cmd: 'shutdown /r /fw /t 0', admin: true },
+          { text: 'From WinRE Command Prompt, list all physically detected disks and partitions.', cmd: 'echo list disk & echo list volume | diskpart', admin: true },
+          { text: 'Check drive SMART health status (if "Pred Fail" or clicking sound, back up data immediately—drive is failing).', cmd: 'wmic diskdrive get model,status,serialnumber', admin: false },
+          { text: 'Attempt file system repair on the OS volume if detected as RAW or dirty.', cmd: 'chkdsk C: /f /r', admin: true },
+          { text: 'Hardware check: power off, disconnect power, and firmly reseat the SATA data/power cable or M.2 NVMe screw.', cmd: '', admin: false }
+        ]
+      },
+      {
+        id: 'pc-software-apps-crash',
+        title: 'Software / Windows Apps Crashing or Microsoft Store Broken',
+        category: 'PC & Laptop Repair',
+        time: '8 min',
+        severity: 'Medium',
+        summary: 'Applications close immediately on launch, Microsoft Store / Calculator / Photos fail to open, or VC++ / .NET errors appear.',
+        keywords: ['software problem', 'app crashing', 'microsoft store', 'wsreset', 'appx', 'dll', 'program crash', 'application error'],
+        steps: [
+          { text: 'Check the Application Event Log for the exact faulting module / DLL name.', cmd: 'wevtutil qe Application /q:"*[System[(Level=2)]]" /c:5 /rd:true /f:text', admin: false },
+          { text: 'Reset Microsoft Store cache if UWP / built-in Windows apps fail to open.', cmd: 'wsreset.exe', admin: false },
+          { text: 'Re-register built-in Windows apps via PowerShell.', cmd: 'powershell -Command "Get-AppxPackage -AllUsers | Foreach {Add-AppxPackage -DisableDevelopmentMode -Register \\"$($_.InstallLocation)\\AppXManifest.xml\\" -ErrorAction SilentlyContinue}"', admin: true },
+          { text: 'Repair corrupted Windows runtime libraries with DISM and SFC.', cmd: 'dism /online /cleanup-image /restorehealth && sfc /scannow', admin: true },
+          { text: 'Update outdated apps and Visual C++ / .NET runtimes via Winget.', cmd: 'winget upgrade --all', admin: true }
+        ]
+      }
+    ];
+
+    const DEFAULT_COMMANDS = [
+      // Network
+      { id: 'cmd-ipconfig-all', code: 'ipconfig /all', category: 'Network', shell: 'CMD', admin: false, desc: 'Display full TCP/IP configuration for all adapters (IP, MAC, DNS, DHCP, Gateway).' },
+      { id: 'cmd-ipconfig-flush', code: 'ipconfig /flushdns', category: 'Network', shell: 'CMD', admin: true, desc: 'Clear the local DNS resolver cache to fix stale or broken website lookups.' },
+      { id: 'cmd-ipconfig-renew', code: 'ipconfig /release && ipconfig /renew', category: 'Network', shell: 'CMD', admin: true, desc: 'Release current DHCP IPv4 lease and request a fresh IP from the DHCP server.' },
+      { id: 'cmd-ping', code: 'ping 8.8.8.8 -t', category: 'Network', shell: 'CMD', admin: false, desc: 'Continuously ping an IP/host to monitor packet loss and latency (Ctrl+C to stop).' },
+      { id: 'cmd-tracert', code: 'tracert google.com', category: 'Network', shell: 'CMD', admin: false, desc: 'Trace the network route hop-by-hop to pinpoint where packets drop or slow down.' },
+      { id: 'cmd-nslookup', code: 'nslookup domain.com 8.8.8.8', category: 'Network', shell: 'CMD', admin: false, desc: 'Query DNS records for a domain using a specific DNS server.' },
+      { id: 'cmd-netsh-winsock', code: 'netsh winsock reset', category: 'Network', shell: 'CMD', admin: true, desc: 'Reset the Winsock catalog to clean state to resolve corrupted network stacks.' },
+      { id: 'cmd-netsh-ip', code: 'netsh int ip reset', category: 'Network', shell: 'CMD', admin: true, desc: 'Reset TCP/IP stack registry keys to Windows defaults (reboot required).' },
+      { id: 'cmd-netstat', code: 'netstat -ano', category: 'Network', shell: 'CMD', admin: true, desc: 'Show all active TCP/UDP connections, listening ports, and owning Process IDs.' },
+      { id: 'cmd-arp', code: 'arp -a', category: 'Network', shell: 'CMD', admin: false, desc: 'Display IP-to-MAC address resolution table for devices on the local subnet.' },
+      { id: 'cmd-wlan-profiles', code: 'netsh wlan show profiles', category: 'Network', shell: 'CMD', admin: false, desc: 'List all saved Wi-Fi networks stored on the computer.' },
+      { id: 'cmd-wlan-key', code: 'netsh wlan show profile name="SSID" key=clear', category: 'Network', shell: 'CMD', admin: true, desc: 'Display details and plain-text password for a saved Wi-Fi profile.' },
+      { id: 'cmd-tnc', code: 'Test-NetConnection -ComputerName host -Port 443', category: 'Network', shell: 'PowerShell', admin: false, desc: 'Test whether a specific remote TCP port is open and reachable.' },
+      { id: 'cmd-net-use', code: 'net use', category: 'Network', shell: 'CMD', admin: false, desc: 'View, map, or disconnect shared network drives and SMB sessions.' },
+
+      // Repair & Boot
+      { id: 'cmd-sfc', code: 'sfc /scannow', category: 'Repair & Boot', shell: 'CMD', admin: true, desc: 'Scan all protected Windows system files and automatically repair corrupted ones.' },
+      { id: 'cmd-dism-restore', code: 'dism /online /cleanup-image /restorehealth', category: 'Repair & Boot', shell: 'CMD', admin: true, desc: 'Repair the Windows Component Store image using Windows Update.' },
+      { id: 'cmd-bootrec-bcd', code: 'bootrec /rebuildbcd', category: 'Repair & Boot', shell: 'CMD', admin: true, desc: 'Scan disks for Windows installs and rebuild the Boot Configuration Data (WinRE).' },
+      { id: 'cmd-bcdboot', code: 'bcdboot C:\\Windows', category: 'Repair & Boot', shell: 'CMD', admin: true, desc: 'Copy fresh UEFI/BIOS boot files from Windows folder to the system partition.' },
+      { id: 'cmd-mdsched', code: 'mdsched.exe', category: 'Repair & Boot', shell: 'CMD', admin: true, desc: 'Schedule Windows Memory Diagnostic to test RAM on next startup.' },
+      { id: 'cmd-shutdown-fw', code: 'shutdown /r /fw /t 0', category: 'Repair & Boot', shell: 'CMD', admin: true, desc: 'Reboot immediately directly into UEFI/BIOS firmware settings.' },
+
+      // Disk & Files
+      { id: 'cmd-chkdsk', code: 'chkdsk C: /f /r', category: 'Disk & Files', shell: 'CMD', admin: true, desc: 'Fix file system errors (/f) and locate/recover bad disk sectors (/r).' },
+      { id: 'cmd-diskpart', code: 'diskpart', category: 'Disk & Files', shell: 'CMD', admin: true, desc: 'Launch interactive command-line partition and disk management tool.' },
+      { id: 'cmd-robocopy', code: 'robocopy "C:\\Src" "D:\\Dest" /E /Z /R:3 /W:5', category: 'Disk & Files', shell: 'CMD', admin: false, desc: 'Robust multi-threaded folder copy with resume support and retry limits.' },
+      { id: 'cmd-disk-health', code: 'wmic diskdrive get model,status', category: 'Disk & Files', shell: 'CMD', admin: false, desc: 'Quickly check SMART health status ("OK" vs "Pred Fail") of installed drives.' },
+      { id: 'cmd-cleanmgr', code: 'cleanmgr /sagerun:1', category: 'Disk & Files', shell: 'CMD', admin: true, desc: 'Run Windows Disk Cleanup to clear temporary and old update files.' },
+      { id: 'cmd-assoc-tree', code: 'tree /f /a', category: 'Disk & Files', shell: 'CMD', admin: false, desc: 'Display a clean ASCII folder and file hierarchy of the current directory.' },
+
+      // System & Speed
+      { id: 'cmd-systeminfo', code: 'systeminfo', category: 'System & Speed', shell: 'CMD', admin: false, desc: 'Show OS build, install date, boot time, BIOS version, RAM, hotfixes, and domain.' },
+      { id: 'cmd-tasklist', code: 'tasklist /svc', category: 'System & Speed', shell: 'CMD', admin: false, desc: 'Display all running processes along with hosted Windows services.' },
+      { id: 'cmd-taskkill', code: 'taskkill /f /im process.exe', category: 'System & Speed', shell: 'CMD', admin: true, desc: 'Forcefully terminate a frozen application or background process by image name.' },
+      { id: 'cmd-winver', code: 'winver', category: 'System & Speed', shell: 'CMD', admin: false, desc: 'Open About Windows dialog showing exact OS version and build number.' },
+      { id: 'cmd-msinfo32', code: 'msinfo32', category: 'System & Speed', shell: 'CMD', admin: false, desc: 'Open System Information for motherboard model, Secure Boot, and hardware specs.' },
+      { id: 'cmd-bios-serial', code: 'wmic bios get serialnumber', category: 'System & Speed', shell: 'CMD', admin: false, desc: 'Retrieve the laptop/desktop hardware Service Tag or Serial Number.' },
+      { id: 'cmd-get-hotfix', code: 'Get-HotFix | Sort-Object InstalledOn -Descending', category: 'System & Speed', shell: 'PowerShell', admin: false, desc: 'List installed Windows KB updates sorted from newest to oldest.' },
+      { id: 'cmd-services', code: 'services.msc', category: 'System & Speed', shell: 'CMD', admin: false, desc: 'Open the Windows Services management console.' },
+
+      // Printers & Hardware
+      { id: 'cmd-spooler-restart', code: 'net stop spooler && net start spooler', category: 'Printers & Hardware', shell: 'CMD', admin: true, desc: 'Restart the Print Spooler service to unfreeze stuck print jobs.' },
+      { id: 'cmd-driverquery', code: 'driverquery /v', category: 'Printers & Hardware', shell: 'CMD', admin: false, desc: 'List all installed device drivers, types, and link dates.' },
+      { id: 'cmd-battery-report', code: 'powercfg /batteryreport', category: 'Printers & Hardware', shell: 'CMD', admin: true, desc: 'Generate an HTML laptop battery capacity and wear-level report.' },
+      { id: 'cmd-devmgmt', code: 'devmgmt.msc', category: 'Printers & Hardware', shell: 'CMD', admin: false, desc: 'Open Device Manager to inspect missing drivers or disabled hardware.' },
+      { id: 'cmd-dxdiag', code: 'dxdiag', category: 'Printers & Hardware', shell: 'CMD', admin: false, desc: 'Open DirectX Diagnostic Tool to inspect GPU, audio devices, and drivers.' },
+
+      // Security & Users
+      { id: 'cmd-whoami', code: 'whoami /all', category: 'Security & Users', shell: 'CMD', admin: false, desc: 'Show current username, SID, security group memberships, and privileges.' },
+      { id: 'cmd-gpupdate', code: 'gpupdate /force', category: 'Security & Users', shell: 'CMD', admin: true, desc: 'Force immediate re-application of all Active Directory Group Policies.' },
+      { id: 'cmd-gpresult', code: 'gpresult /r', category: 'Security & Users', shell: 'CMD', admin: true, desc: 'Display summary of applied Group Policy Objects (RSoP) in the terminal.' },
+      { id: 'cmd-net-user', code: 'net user username /active:yes', category: 'Security & Users', shell: 'CMD', admin: true, desc: 'Inspect, unlock, or enable a local Windows user account.' },
+      { id: 'cmd-slmgr', code: 'slmgr /dlv', category: 'Security & Users', shell: 'CMD', admin: true, desc: 'Display detailed Windows activation and software licensing information.' },
+      { id: 'cmd-bitlocker', code: 'manage-bde -status', category: 'Security & Users', shell: 'CMD', admin: true, desc: 'Check BitLocker drive encryption status and protection state.' },
+      { id: 'cmd-defender-scan', code: 'Start-MpScan -ScanType QuickScan', category: 'Security & Users', shell: 'PowerShell', admin: true, desc: 'Start a Microsoft Defender Antivirus quick scan from PowerShell.' },
+
+      // CCNA Switching (Cisco IOS)
+      { id: 'ios-show-run', code: 'show running-config', category: 'CCNA Switching', shell: 'Cisco IOS', admin: true, desc: 'Display the active Cisco IOS configuration currently running in RAM.' },
+      { id: 'ios-copy-run-start', code: 'copy running-config startup-config', category: 'CCNA Switching', shell: 'Cisco IOS', admin: true, desc: 'Save running configuration to NVRAM (equivalent to "wr mem") so changes survive reboot.' },
+      { id: 'ios-show-ip-int-br', code: 'show ip interface brief', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Quick summary of all interfaces, IPv4 addresses, Layer 1 status, and Layer 2 protocol state.' },
+      { id: 'ios-show-vlan', code: 'show vlan brief', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'List all configured VLANs, their status, and assigned switch access ports.' },
+      { id: 'ios-show-trunk', code: 'show interfaces trunk', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Show active 802.1Q trunk ports, native VLAN, encapsulation, and allowed VLANs.' },
+      { id: 'ios-show-mac', code: 'show mac address-table', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Inspect dynamic and static MAC-to-port mappings learned by the switch.' },
+      { id: 'ios-show-stp', code: 'show spanning-tree', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Verify STP Root Bridge, bridge priority, port roles (Root/Desg/Altn), and forwarding states.' },
+      { id: 'ios-show-ec', code: 'show etherchannel summary', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Check Port-Channel bundle status, protocol (LACP/PAgP), and member ports.' },
+      { id: 'ios-show-cdp', code: 'show cdp neighbors detail', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Discover directly connected Cisco devices, their IP addresses, models, and local/remote ports.' },
+      { id: 'ios-show-lldp', code: 'show lldp neighbors', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Discover directly connected multi-vendor network devices via IEEE 802.1AB LLDP.' },
+      { id: 'ios-show-portsec', code: 'show port-security interface gi0/1', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'Inspect Port Security mode, max MAC count, violation action, and violation counter.' },
+      { id: 'ios-errdisable', code: 'show interfaces status err-disabled', category: 'CCNA Switching', shell: 'Cisco IOS', admin: false, desc: 'List switch ports automatically shut down due to BPDU Guard, Port Security, or duplex errors.' },
+      { id: 'ios-sw-access', code: 'switchport mode access && switchport access vlan 10', category: 'CCNA Switching', shell: 'Cisco IOS', admin: true, desc: 'Configure a switch interface as an access port assigned to VLAN 10.' },
+      { id: 'ios-sw-trunk', code: 'switchport mode trunk && switchport trunk allowed vlan 10,20', category: 'CCNA Switching', shell: 'Cisco IOS', admin: true, desc: 'Set a switch uplink as an 802.1Q trunk carrying specific VLANs.' },
+      { id: 'ios-portfast', code: 'spanning-tree portfast && spanning-tree bpduguard enable', category: 'CCNA Switching', shell: 'Cisco IOS', admin: true, desc: 'Allow immediate forwarding on access ports while blocking rogue switches.' },
+
+      // CCNA Routing (Cisco IOS)
+      { id: 'ios-show-route', code: 'show ip route', category: 'CCNA Routing', shell: 'Cisco IOS', admin: false, desc: 'Display the full IPv4 routing table (Connected, Static, OSPF, Default Gateway).' },
+      { id: 'ios-show-ospf-nbr', code: 'show ip ospf neighbor', category: 'CCNA Routing', shell: 'Cisco IOS', admin: false, desc: 'Verify OSPF neighbor Router-IDs, FULL adjacency state, Dead timers, and interfaces.' },
+      { id: 'ios-show-protocols', code: 'show ip protocols', category: 'CCNA Routing', shell: 'Cisco IOS', admin: false, desc: 'Display active routing protocols, Router-ID, passive interfaces, and advertised networks.' },
+      { id: 'ios-ip-route-def', code: 'ip route 0.0.0.0 0.0.0.0 203.0.113.1', category: 'CCNA Routing', shell: 'Cisco IOS', admin: true, desc: 'Configure a static default route (Gateway of Last Resort) pointing to the next-hop IP.' },
+      { id: 'ios-ospf-cfg', code: 'router ospf 1 -> network 192.168.10.0 0.0.0.255 area 0', category: 'CCNA Routing', shell: 'Cisco IOS', admin: true, desc: 'Advertise a subnet into OSPFv2 Area 0 using its wildcard mask.' },
+      { id: 'ios-show-standby', code: 'show standby brief', category: 'CCNA Routing', shell: 'Cisco IOS', admin: false, desc: 'Check HSRP group status, Active/Standby routers, priority, and virtual gateway IP.' },
+      { id: 'ios-show-ipv6-int', code: 'show ipv6 interface brief', category: 'CCNA Routing', shell: 'Cisco IOS', admin: false, desc: 'List IPv6 Global Unicast and Link-Local addresses on all router interfaces.' },
+      { id: 'ios-show-ipv6-route', code: 'show ipv6 route', category: 'CCNA Routing', shell: 'Cisco IOS', admin: false, desc: 'Display the IPv6 routing table including connected, static, and OSPFv3 routes.' },
+
+      // CCNA Services & Security (Cisco IOS)
+      { id: 'ios-show-nat', code: 'show ip nat translations', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: false, desc: 'View active Inside Local, Inside Global, Outside Local, and Outside Global NAT mappings.' },
+      { id: 'ios-show-acl', code: 'show access-lists', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: false, desc: 'Display configured Standard/Extended ACL rules with sequence numbers and hit counts.' },
+      { id: 'ios-show-dhcp', code: 'show ip dhcp binding', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: false, desc: 'List IP addresses currently leased by the Cisco IOS DHCP server and client MACs.' },
+      { id: 'ios-ip-helper', code: 'ip helper-address 10.10.1.50', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: true, desc: 'Forward client DHCP broadcast requests as unicast to a central DHCP server.' },
+      { id: 'ios-ssh-gen', code: 'crypto key generate rsa modulus 2048', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: true, desc: 'Generate 2048-bit RSA encryption keys required to enable SSHv2 on Cisco IOS.' },
+      { id: 'ios-show-ntp', code: 'show ntp status && show clock', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: false, desc: 'Verify NTP clock synchronization, stratum level, and system timestamp.' },
+      { id: 'ios-show-log', code: 'show logging', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: false, desc: 'Inspect buffered Syslog messages, interface flaps, and security alerts.' },
+      { id: 'ios-show-ver', code: 'show version', category: 'CCNA Services & Security', shell: 'Cisco IOS', admin: false, desc: 'Check Cisco IOS image version, hardware model, uptime, RAM/Flash, and config register.' },
+
+      // IT Support Ops (Windows CMD / PowerShell)
+      { id: 'cmd-dsregcmd', code: 'dsregcmd /status', category: 'IT Support Ops', shell: 'CMD', admin: false, desc: 'Check Microsoft Entra ID (Azure AD) join state, Intune MDM enrollment, and SSO status.' },
+      { id: 'cmd-route-print', code: 'route print', category: 'IT Support Ops', shell: 'CMD', admin: false, desc: 'Display the local Windows IPv4/IPv6 routing table (essential for VPN split-tunnel checks).' },
+      { id: 'cmd-csproduct', code: 'wmic csproduct get vendor,name,identifyingnumber', category: 'IT Support Ops', shell: 'CMD', admin: false, desc: 'Pull PC manufacturer, model name, and hardware Serial/Service Tag for asset inventory.' },
+      { id: 'cmd-winget-up', code: 'winget upgrade --all', category: 'IT Support Ops', shell: 'CMD', admin: true, desc: 'Automatically update all installed Windows packages and business applications.' },
+      { id: 'cmd-nltest-dc', code: 'nltest /dsgetdc:YOURDOMAIN', category: 'IT Support Ops', shell: 'CMD', admin: false, desc: 'Locate the authenticating Active Directory Domain Controller and site name.' },
+      { id: 'ps-secure-channel', code: 'Test-ComputerSecureChannel -Repair', category: 'IT Support Ops', shell: 'PowerShell', admin: true, desc: 'Repair broken domain trust relationship without unjoining/rejoining the PC.' },
+      { id: 'ps-netadapter', code: 'Get-NetAdapter | Select Name,Status,LinkSpeed,MacAddress', category: 'IT Support Ops', shell: 'PowerShell', admin: false, desc: 'List all network adapters with link speed (1 Gbps/100 Mbps) and MAC address.' },
+      { id: 'ps-bitlocker-vol', code: 'Get-BitLockerVolume', category: 'IT Support Ops', shell: 'PowerShell', admin: true, desc: 'Inspect BitLocker protection status, encryption method, and key protectors.' },
+
+      // PC & Laptop Repair (Windows CMD / PowerShell)
+      { id: 'cmd-kill-hung', code: 'taskkill /f /fi "STATUS eq NOT RESPONDING"', category: 'PC & Laptop Repair', shell: 'CMD', admin: false, desc: 'Instantly force-close all frozen or "Not Responding" applications without rebooting.' },
+      { id: 'cmd-srttrail', code: 'type C:\\Windows\\System32\\LogFiles\\Srt\\SrtTrail.txt', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Read the Automatic Startup Repair log in WinRE to identify the exact file/driver breaking boot.' },
+      { id: 'cmd-disable-autorepair', code: 'bcdedit /set {default} recoveryenabled No', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Stop Windows from looping into Automatic Repair mode on startup.' },
+      { id: 'cmd-safeboot-on', code: 'bcdedit /set {default} safeboot minimal', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Force Windows to boot into Safe Mode on next restart to fix BSODs or faulty drivers.' },
+      { id: 'cmd-safeboot-off', code: 'bcdedit /deletevalue {default} safeboot', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Exit Safe Mode and return Windows to normal boot.' },
+      { id: 'cmd-dism-revert', code: 'dism /image:C:\\ /cleanup-image /revertpendingactions', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Undo broken pending Windows Updates from WinRE Command Prompt to exit boot/repair loops.' },
+      { id: 'cmd-sfc-offline', code: 'sfc /scannow /offbootdir=C:\\ /offwindir=C:\\Windows', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Run System File Checker offline from Windows Recovery (WinRE) when Windows cannot boot.' },
+      { id: 'cmd-verifier-reset', code: 'verifier /reset', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Reset Driver Verifier settings if a driver verification check is causing BSOD loops.' },
+      { id: 'cmd-pnputil-scan', code: 'pnputil /scan-devices', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Force Windows to rescan Plug-and-Play hardware (fixes missing Wi-Fi, USB, camera, or audio).' },
+      { id: 'cmd-restart-audio', code: 'net stop Audiosrv && net start Audiosrv', category: 'PC & Laptop Repair', shell: 'CMD', admin: true, desc: 'Restart the Windows Audio service to fix sudden no-sound or audio red-X issues.' },
+      { id: 'cmd-ram-info', code: 'wmic memorychip get banklabel,capacity,speed,partnumber', category: 'PC & Laptop Repair', shell: 'CMD', admin: false, desc: 'Inspect installed RAM modules, slot locations, capacity, and clock speed.' },
+      { id: 'cmd-wsreset', code: 'wsreset.exe', category: 'PC & Laptop Repair', shell: 'CMD', admin: false, desc: 'Clear and reset the Microsoft Store cache to fix broken built-in Windows apps.' }
+    ];
+
+    // =========================================================
+    // 2. STATE & LOCALSTORAGE HELPERS
+    // =========================================================
+    const STORAGE_KEY = 'it_support_hub_state_v1';
+
+    let state = {
+      activeTab: 'problems', // 'problems' | 'commands' | 'saved'
+      searchQuery: '',
+      selectedCategory: 'All',
+      shellFilter: 'All',
+      adminOnly: false,
+      darkMode: false,
+      bookmarks: {
+        problems: [],
+        commands: []
+      },
+      customProblems: [],
+      customCommands: [],
+      checkedSteps: {}, // { [problemId]: [0, 1, ...] }
+      activeModalProblemId: null,
+      addModalType: 'problem'
+    };
+
+    function loadPersistedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          if (typeof parsed.darkMode === 'boolean') state.darkMode = parsed.darkMode;
+          if (parsed.bookmarks) {
+            state.bookmarks.problems = Array.isArray(parsed.bookmarks.problems) ? parsed.bookmarks.problems : [];
+            state.bookmarks.commands = Array.isArray(parsed.bookmarks.commands) ? parsed.bookmarks.commands : [];
+          }
+          if (Array.isArray(parsed.customProblems)) state.customProblems = parsed.customProblems;
+          if (Array.isArray(parsed.customCommands)) state.customCommands = parsed.customCommands;
+          if (parsed.checkedSteps && typeof parsed.checkedSteps === 'object') state.checkedSteps = parsed.checkedSteps;
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          darkMode: state.darkMode,
+          bookmarks: state.bookmarks,
+          customProblems: state.customProblems,
+          customCommands: state.customCommands,
+          checkedSteps: state.checkedSteps
+        }));
+      } catch (err) {
+        // Ignore storage errors
+      }
+    }
+
+    function getAllProblems() {
+      return [...state.customProblems, ...DEFAULT_PROBLEMS];
+    }
+
+    function getAllCommands() {
+      return [...state.customCommands, ...DEFAULT_COMMANDS];
+    }
+
+    // =========================================================
+    // 3. UTILITIES (ESCAPE, CLIPBOARD, TOASTS)
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyText(text, label) {
+      const done = () => showToast(label || 'Copied to clipboard!', 'success');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, onSuccess) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        onSuccess();
+      } catch (err) {
+        showToast('Could not copy automatically. Please copy manually.', 'error');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-slate-900 dark:bg-indigo-600 text-white';
+      toast.className = `animate-toast pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 ${bg}`;
+      toast.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons({ nodes: [toast] });
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2200);
+    }
+
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.darkMode) {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+      const iconEl = document.getElementById('icon-theme');
+      if (iconEl) {
+        iconEl.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons({ nodes: [iconEl.parentElement] });
+      }
+    }
+
+    // =========================================================
+    // 4. SEARCH & FILTERING
+    // =========================================================
+    function matchesQuery(textParts, query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return true;
+      const haystack = textParts.join(' ').toLowerCase();
+      const tokens = q.split(/\s+/).filter(Boolean);
+      return tokens.every(tok => haystack.includes(tok));
+    }
+
+    function getFilteredProblems() {
+      return getAllProblems().filter(p => {
+        if (state.selectedCategory !== 'All' && p.category !== state.selectedCategory) return false;
+        const stepText = (p.steps || []).map(s => `${s.text} ${s.cmd || ''}`).join(' ');
+        const kw = (p.keywords || []).join(' ');
+        return matchesQuery([p.title, p.category, p.summary, kw, stepText], state.searchQuery);
+      });
+    }
+
+    function getFilteredCommands() {
+      return getAllCommands().filter(c => {
+        if (state.selectedCategory !== 'All' && c.category !== state.selectedCategory) return false;
+        if (state.shellFilter !== 'All' && c.shell !== state.shellFilter) return false;
+        if (state.adminOnly && !c.admin) return false;
+        return matchesQuery([c.code, c.desc, c.category, c.shell], state.searchQuery);
+      });
+    }
+
+    // =========================================================
+    // 5. RENDERING
+    // =========================================================
+    function severityBadge(sev) {
+      if (sev === 'High') return 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300';
+      if (sev === 'Medium') return 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300';
+      return 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300';
+    }
+
+    function renderProblemCard(p) {
+      const isBookmarked = state.bookmarks.problems.includes(p.id);
+      const checkedCount = (state.checkedSteps[p.id] || []).length;
+      const totalSteps = (p.steps || []).length;
+      const firstCmd = (p.steps || []).find(s => s.cmd)?.cmd || '';
+
+      return `
+        <article class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 rounded-2xl p-4 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${escapeHtml(p.category)}</span>
+                ${p.severity ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${severityBadge(p.severity)}">${escapeHtml(p.severity)}</span>` : ''}
+                ${p.isCustom ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">Custom</span>` : ''}
+              </div>
+              <button data-action="bookmark-problem" data-id="${escapeHtml(p.id)}" title="${isBookmarked ? 'Remove from Toolkit' : 'Save to Toolkit'}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition shrink-0">
+                <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-indigo-600 text-indigo-600 dark:fill-indigo-400 dark:text-indigo-400' : ''}"></i>
+              </button>
+            </div>
+
+            <button data-action="open-problem" data-id="${escapeHtml(p.id)}" class="text-left w-full">
+              <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition leading-snug">
+                ${escapeHtml(p.title)}
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 line-clamp-2">
+                ${escapeHtml(p.summary)}
+              </p>
+            </button>
+
+            ${firstCmd ? `
+              <div class="mt-3 bg-slate-900 dark:bg-slate-950 rounded-xl px-3 py-2 flex items-center justify-between gap-2 border border-slate-800">
+                <code class="text-xs text-emerald-400 truncate">${escapeHtml(firstCmd)}</code>
+                <button data-action="copy-cmd" data-cmd="${escapeHtml(firstCmd)}" title="Copy command" class="p-1 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition shrink-0">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+                ${checkedCount > 0 ? `${checkedCount}/${totalSteps} done` : `${totalSteps} steps`}
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                ${escapeHtml(p.time || '5 min')}
+              </span>
+            </div>
+            <button data-action="open-problem" data-id="${escapeHtml(p.id)}" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1">
+              <span>View Steps</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCommandCard(c) {
+      const isBookmarked = state.bookmarks.commands.includes(c.id);
+      const shellBadge = c.shell === 'PowerShell'
+        ? 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+        : c.shell === 'Cisco IOS'
+          ? 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300'
+          : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+
+      return `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3 shadow-sm hover:border-indigo-400 dark:hover:border-indigo-500 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${shellBadge}">${escapeHtml(c.shell || 'CMD')}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${escapeHtml(c.category)}</span>
+                ${c.admin ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 inline-flex items-center gap-1"><i data-lucide="shield-alert" class="w-3 h-3"></i>Admin</span>` : ''}
+                ${c.isCustom ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">Custom</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <button data-action="bookmark-command" data-id="${escapeHtml(c.id)}" title="${isBookmarked ? 'Remove from Toolkit' : 'Bookmark command'}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-indigo-600 text-indigo-600 dark:fill-indigo-400 dark:text-indigo-400' : ''}"></i>
+                </button>
+                ${c.isCustom ? `
+                  <button data-action="delete-custom-command" data-id="${escapeHtml(c.id)}" title="Delete custom command" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="bg-slate-900 dark:bg-slate-950 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 border border-slate-800">
+              <code class="text-xs sm:text-sm text-emerald-400 break-all">${escapeHtml(c.code)}</code>
+              <button data-action="copy-cmd" data-cmd="${escapeHtml(c.code)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium inline-flex items-center gap-1 transition shrink-0">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copy</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2.5">${escapeHtml(c.desc)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCategoryPills() {
+      const wrap = document.getElementById('category-pills');
+      wrap.innerHTML = CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat;
+        const cls = active
+          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+          : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400';
+        return `<button data-category="${escapeHtml(cat)}" class="cat-pill shrink-0 px-3 py-1.5 rounded-xl border text-xs font-medium transition ${cls}">${escapeHtml(cat)}</button>`;
+      }).join('');
+    }
+
+    function renderTabs() {
+      const allProbs = getAllProblems();
+      const allCmds = getAllCommands();
+      const savedCount = new Set([...state.bookmarks.problems, ...state.customProblems.map(p => p.id)]).size
+        + new Set([...state.bookmarks.commands, ...state.customCommands.map(c => c.id)]).size;
+
+      document.getElementById('badge-problems').textContent = allProbs.length;
+      document.getElementById('badge-commands').textContent = allCmds.length;
+      document.getElementById('badge-saved').textContent = savedCount;
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 ${
+          active
+            ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+        }`;
+      });
+
+      document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition ${
+          active
+            ? 'bg-indigo-600 text-white shadow-sm'
+            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+        }`;
+      });
+    }
+
+    function render() {
+      renderTabs();
+      renderCategoryPills();
+
+      const viewProblems = document.getElementById('view-problems');
+      const viewCommands = document.getElementById('view-commands');
+      const viewCcnaTools = document.getElementById('view-ccna-tools');
+      const viewSaved = document.getElementById('view-saved');
+      const emptyState = document.getElementById('empty-state');
+      const filterBar = document.getElementById('filter-bar');
+      const adminWrap = document.getElementById('admin-filter-wrap');
+      const shellFilterEl = document.getElementById('shell-filter');
+      const countEl = document.getElementById('results-count');
+      const crossBanner = document.getElementById('cross-search-banner');
+
+      const filteredProbs = getFilteredProblems();
+      const filteredCmds = getFilteredCommands();
+
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !state.searchQuery.trim());
+
+      // Reset visibility
+      viewProblems.classList.add('hidden');
+      viewCommands.classList.add('hidden');
+      viewCcnaTools.classList.add('hidden');
+      viewSaved.classList.add('hidden');
+      emptyState.classList.add('hidden');
+      crossBanner.classList.add('hidden');
+      filterBar.classList.toggle('hidden', state.activeTab === 'saved' || state.activeTab === 'ccna-tools');
+      adminWrap.classList.toggle('hidden', state.activeTab !== 'commands');
+      shellFilterEl.classList.toggle('hidden', state.activeTab !== 'commands');
+
+      if (state.activeTab === 'problems') {
+        countEl.textContent = `Showing ${filteredProbs.length} troubleshooting ${filteredProbs.length === 1 ? 'guide' : 'guides'}`;
+        if (state.searchQuery.trim() && filteredCmds.length > 0) {
+          crossBanner.classList.remove('hidden');
+          document.getElementById('cross-search-text').textContent = `Also found ${filteredCmds.length} matching CMD/PowerShell ${filteredCmds.length === 1 ? 'command' : 'commands'} for "${state.searchQuery.trim()}".`;
+          const btn = document.getElementById('cross-search-btn');
+          btn.textContent = 'View matching commands →';
+          btn.dataset.targetTab = 'commands';
+        }
+        if (filteredProbs.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          viewProblems.classList.remove('hidden');
+          document.getElementById('problems-grid').innerHTML = filteredProbs.map(renderProblemCard).join('');
+        }
+      } else if (state.activeTab === 'commands') {
+        countEl.textContent = `Showing ${filteredCmds.length} ${filteredCmds.length === 1 ? 'command' : 'commands'}`;
+        if (state.searchQuery.trim() && filteredProbs.length > 0) {
+          crossBanner.classList.remove('hidden');
+          document.getElementById('cross-search-text').textContent = `Also found ${filteredProbs.length} step-by-step troubleshooting ${filteredProbs.length === 1 ? 'guide' : 'guides'} for "${state.searchQuery.trim()}".`;
+          const btn = document.getElementById('cross-search-btn');
+          btn.textContent = 'View troubleshooting guides →';
+          btn.dataset.targetTab = 'problems';
+        }
+        if (filteredCmds.length === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          viewCommands.classList.remove('hidden');
+          document.getElementById('commands-list').innerHTML = filteredCmds.map(renderCommandCard).join('');
+        }
+      } else if (state.activeTab === 'ccna-tools') {
+        viewCcnaTools.classList.remove('hidden');
+        renderSubnetCalculator();
+        renderPortsTable();
+        renderOsiMap();
+      } else {
+        viewSaved.classList.remove('hidden');
+        const savedProbs = getAllProblems().filter(p => (state.bookmarks.problems.includes(p.id) || p.isCustom) && matchesQuery([p.title, p.summary, p.category], state.searchQuery));
+        const savedCmds = getAllCommands().filter(c => (state.bookmarks.commands.includes(c.id) || c.isCustom) && matchesQuery([c.code, c.desc, c.category], state.searchQuery));
+
+        const spGrid = document.getElementById('saved-problems-grid');
+        spGrid.innerHTML = savedProbs.length
+          ? savedProbs.map(renderProblemCard).join('')
+          : `<p class="col-span-full text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-5">No pinned or custom guides yet. Click the bookmark icon on any guide or click "Add Custom".</p>`;
+
+        const scGrid = document.getElementById('saved-commands-grid');
+        scGrid.innerHTML = savedCmds.length
+          ? savedCmds.map(renderCommandCard).join('')
+          : `<p class="col-span-full text-sm text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-5">No bookmarked or custom commands yet. Click the bookmark icon on any CMD/PowerShell command to pin it here.</p>`;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================
+    // 6. PROBLEM DETAIL MODAL
+    // =========================================================
+    function openProblemModal(problemId) {
+      const problem = getAllProblems().find(p => p.id === problemId);
+      if (!problem) return;
+      state.activeModalProblemId = problemId;
+
+      const modal = document.getElementById('problem-modal');
+      modal.classList.remove('hidden');
+      renderProblemModalContent(problem);
+    }
+
+    function renderProblemModalContent(problem) {
+      document.getElementById('modal-title').textContent = problem.title;
+      document.getElementById('modal-summary').textContent = problem.summary;
+
+      const badges = [
+        `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${escapeHtml(problem.category)}</span>`,
+        problem.severity ? `<span class="text-xs font-semibold px-2.5 py-0.5 rounded-md ${severityBadge(problem.severity)}">${escapeHtml(problem.severity)} Priority</span>` : '',
+        `<span class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>${escapeHtml(problem.time || '5 min')}</span>`
+      ].filter(Boolean).join('');
+      document.getElementById('modal-badges').innerHTML = badges;
+
+      const checked = state.checkedSteps[problem.id] || [];
+      const total = problem.steps.length;
+      const pct = total > 0 ? Math.round((checked.length / total) * 100) : 0;
+      document.getElementById('modal-progress-label').textContent = `${checked.length} / ${total} steps done`;
+      document.getElementById('modal-progress-bar').style.width = `${pct}%`;
+
+      const stepsHtml = problem.steps.map((step, idx) => {
+        const isDone = checked.includes(idx);
+        return `
+          <div class="rounded-xl border p-3.5 transition ${isDone ? 'bg-emerald-50/60 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/60' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" data-action="toggle-step" data-step-index="${idx}" ${isDone ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Step ${idx + 1}</span>
+                  ${step.admin ? `<span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">Run as Admin</span>` : ''}
+                </div>
+                <p class="text-sm mt-1 ${isDone ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-200'}">${escapeHtml(step.text)}</p>
+              </div>
+            </label>
+            ${step.cmd ? `
+              <div class="mt-2.5 ml-7 bg-slate-900 dark:bg-slate-950 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 border border-slate-800">
+                <code class="text-xs sm:text-sm text-emerald-400 whitespace-pre-wrap break-words">${escapeHtml(step.cmd)}</code>
+                <button data-action="copy-cmd" data-cmd="${escapeHtml(step.cmd)}" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white text-xs font-medium inline-flex items-center gap-1 transition shrink-0">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      document.getElementById('modal-steps-container').innerHTML = stepsHtml;
+
+      const isBookmarked = state.bookmarks.problems.includes(problem.id);
+      const bmBtn = document.getElementById('btn-modal-bookmark');
+      bmBtn.innerHTML = `<i data-lucide="bookmark" class="w-4 h-4 ${isBookmarked ? 'fill-indigo-600 text-indigo-600 dark:fill-indigo-400 dark:text-indigo-400' : ''}"></i><span>${isBookmarked ? 'Saved' : 'Save'}</span>`;
+
+      const delBtn = document.getElementById('btn-modal-delete-custom');
+      delBtn.classList.toggle('hidden', !problem.isCustom);
+
+      if (window.lucide) lucide.createIcons({ nodes: [document.getElementById('problem-modal')] });
+    }
+
+    function closeProblemModal() {
+      state.activeModalProblemId = null;
+      document.getElementById('problem-modal').classList.add('hidden');
+      render();
+    }
+
+    // =========================================================
+    // 7. ADD CUSTOM MODAL
+    // =========================================================
+    function openAddModal(type = 'problem') {
+      state.addModalType = type;
+      document.getElementById('add-modal').classList.remove('hidden');
+      syncAddModalType();
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+
+    function syncAddModalType() {
+      const isProb = state.addModalType === 'problem';
+      const btnProb = document.getElementById('add-type-problem');
+      const btnCmd = document.getElementById('add-type-command');
+      const formProb = document.getElementById('form-add-problem');
+      const formCmd = document.getElementById('form-add-command');
+
+      btnProb.className = `py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${isProb ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
+      btnCmd.className = `py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${!isProb ? 'bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400'}`;
+
+      formProb.classList.toggle('hidden', !isProb);
+      formCmd.classList.toggle('hidden', isProb);
+    }
+
+
+    // =========================================================
+    // 7B. CCNA TOOLS (SUBNET CALCULATOR, PORTS, OSI MODEL)
+    // =========================================================
+    const WELL_KNOWN_PORTS = [
+      { port: '20 / 21', proto: 'TCP', service: 'FTP', use: 'File Transfer (Data / Control)' },
+      { port: '22', proto: 'TCP', service: 'SSH / SFTP', use: 'Encrypted remote CLI & file transfer' },
+      { port: '23', proto: 'TCP', service: 'Telnet', use: 'Unencrypted remote CLI (avoid; use SSH)' },
+      { port: '25', proto: 'TCP', service: 'SMTP', use: 'Mail server-to-server routing' },
+      { port: '53', proto: 'TCP/UDP', service: 'DNS', use: 'Domain name resolution & zone transfers' },
+      { port: '67 / 68', proto: 'UDP', service: 'DHCP', use: 'Dynamic IPv4 address assignment' },
+      { port: '69', proto: 'UDP', service: 'TFTP', use: 'Cisco IOS image & config backup' },
+      { port: '80', proto: 'TCP', service: 'HTTP', use: 'Unencrypted web traffic' },
+      { port: '110', proto: 'TCP', service: 'POP3', use: 'Email retrieval (unencrypted)' },
+      { port: '123', proto: 'UDP', service: 'NTP', use: 'Network time synchronization' },
+      { port: '143', proto: 'TCP', service: 'IMAP', use: 'Email sync across devices' },
+      { port: '161 / 162', proto: 'UDP', service: 'SNMP', use: 'Network monitoring & traps' },
+      { port: '389', proto: 'TCP/UDP', service: 'LDAP', use: 'Active Directory directory queries' },
+      { port: '443', proto: 'TCP', service: 'HTTPS', use: 'Encrypted web & SSL VPN traffic' },
+      { port: '445', proto: 'TCP', service: 'SMB', use: 'Windows file & printer sharing' },
+      { port: '514', proto: 'UDP', service: 'Syslog', use: 'Centralized router/switch logging' },
+      { port: '587', proto: 'TCP', service: 'SMTP TLS', use: 'Authenticated client email submission' },
+      { port: '636', proto: 'TCP', service: 'LDAPS', use: 'Encrypted Active Directory LDAP' },
+      { port: '1812 / 1813', proto: 'UDP', service: 'RADIUS', use: 'AAA network authentication & accounting' },
+      { port: '3389', proto: 'TCP/UDP', service: 'RDP', use: 'Windows Remote Desktop Protocol' }
+    ];
+
+    const OSI_LAYERS = [
+      { num: 7, name: 'Application', pdu: 'Data', detail: 'HTTP, DNS, DHCP, SMTP, SSH, RDP', check: 'nslookup / Test-NetConnection / browser' },
+      { num: 6, name: 'Presentation', pdu: 'Data', detail: 'TLS/SSL Encryption, Compression, Encoding', check: 'Certificate / TLS handshake check' },
+      { num: 5, name: 'Session', pdu: 'Data', detail: 'NetBIOS, RPC, VPN & RDP sessions', check: 'netstat -ano / session timeouts' },
+      { num: 4, name: 'Transport', pdu: 'Segment', detail: 'TCP (reliable), UDP (fast), Ports, ACLs', check: 'show access-lists / Test-NetConnection -Port' },
+      { num: 3, name: 'Network', pdu: 'Packet', detail: 'IPv4/IPv6, Routers, OSPF, Static Routes, ICMP', check: 'ping / tracert / show ip route' },
+      { num: 2, name: 'Data Link', pdu: 'Frame', detail: 'Ethernet, MAC, Switches, VLANs, STP, ARP', check: 'arp -a / show vlan brief / show mac address-table' },
+      { num: 1, name: 'Physical', pdu: 'Bits', detail: 'Cables, Fiber, RJ45, Wi-Fi Radio, NIC Link', check: 'show ip int brief / cable & link LED check' }
+    ];
+
+    function initCidrOptions() {
+      const sel = document.getElementById('subnet-cidr');
+      if (!sel || sel.options.length > 0) return;
+      for (let cidr = 8; cidr <= 32; cidr++) {
+        const maskInt = cidr === 0 ? 0 : (~0 << (32 - cidr)) >>> 0;
+        const maskStr = intToIp(maskInt);
+        const opt = document.createElement('option');
+        opt.value = String(cidr);
+        opt.textContent = `/${cidr} (${maskStr})`;
+        if (cidr === 24) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    function ipToInt(ip) {
+      const parts = ip.trim().split('.');
+      if (parts.length !== 4) return null;
+      let num = 0;
+      for (const p of parts) {
+        if (!/^\d+$/.test(p)) return null;
+        const n = Number(p);
+        if (n < 0 || n > 255) return null;
+        num = ((num << 8) | n) >>> 0;
+      }
+      return num >>> 0;
+    }
+
+    function intToIp(num) {
+      return [
+        (num >>> 24) & 255,
+        (num >>> 16) & 255,
+        (num >>> 8) & 255,
+        num & 255
+      ].join('.');
+    }
+
+    let lastSubnetSummary = '';
+
+    function renderSubnetCalculator() {
+      initCidrOptions();
+      const ipInput = document.getElementById('subnet-ip');
+      const cidrSel = document.getElementById('subnet-cidr');
+      const errEl = document.getElementById('subnet-error');
+      const resEl = document.getElementById('subnet-results');
+      if (!ipInput || !cidrSel) return;
+
+      const ipInt = ipToInt(ipInput.value);
+      const cidr = Number(cidrSel.value);
+
+      if (ipInt === null) {
+        errEl.textContent = 'Enter a valid IPv4 address (e.g., 192.168.10.45 or 10.0.0.1).';
+        errEl.classList.remove('hidden');
+        resEl.innerHTML = '';
+        lastSubnetSummary = '';
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      const maskInt = cidr === 0 ? 0 : (~0 << (32 - cidr)) >>> 0;
+      const wildcardInt = (~maskInt) >>> 0;
+      const networkInt = (ipInt & maskInt) >>> 0;
+      const broadcastInt = (networkInt | wildcardInt) >>> 0;
+      const totalAddrs = Math.pow(2, 32 - cidr);
+      const usableHosts = cidr === 32 ? 1 : cidr === 31 ? 2 : Math.max(0, totalAddrs - 2);
+      const firstHost = cidr >= 31 ? intToIp(networkInt) : intToIp((networkInt + 1) >>> 0);
+      const lastHost = cidr >= 31 ? intToIp(broadcastInt) : intToIp((broadcastInt - 1) >>> 0);
+
+      const firstOctet = (ipInt >>> 24) & 255;
+      const secondOctet = (ipInt >>> 16) & 255;
+      const isPrivate = firstOctet === 10
+        || (firstOctet === 172 && secondOctet >= 16 && secondOctet <= 31)
+        || (firstOctet === 192 && secondOctet === 168);
+      const ipType = firstOctet === 127 ? 'Loopback'
+        : (firstOctet === 169 && secondOctet === 254) ? 'APIPA'
+        : isPrivate ? 'Private (RFC 1918)' : 'Public';
+
+      const cards = [
+        { label: 'Network ID', val: `${intToIp(networkInt)}/${cidr}` },
+        { label: 'Broadcast Address', val: intToIp(broadcastInt) },
+        { label: 'Subnet Mask', val: intToIp(maskInt) },
+        { label: 'Cisco Wildcard Mask', val: intToIp(wildcardInt) },
+        { label: 'First Usable Host', val: firstHost },
+        { label: 'Last Usable Host', val: lastHost },
+        { label: 'Usable Hosts', val: usableHosts.toLocaleString() },
+        { label: 'Address Type', val: ipType }
+      ];
+
+      lastSubnetSummary = cards.map(c => `${c.label}: ${c.val}`).join('\n');
+
+      resEl.innerHTML = cards.map(c => `
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+          <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${escapeHtml(c.label)}</div>
+          <div class="text-sm font-mono font-semibold text-slate-900 dark:text-emerald-400 mt-1 break-all">${escapeHtml(c.val)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderPortsTable() {
+      const tbody = document.getElementById('ports-tbody');
+      const filterEl = document.getElementById('port-filter');
+      if (!tbody) return;
+      const q = (filterEl ? filterEl.value : '').trim().toLowerCase();
+      const rows = WELL_KNOWN_PORTS.filter(p => !q || `${p.port} ${p.proto} ${p.service} ${p.use}`.toLowerCase().includes(q));
+      tbody.innerHTML = rows.length ? rows.map(p => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+          <td class="px-3 py-2 font-mono font-semibold text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${escapeHtml(p.port)}</td>
+          <td class="px-3 py-2 text-slate-500 dark:text-slate-400 whitespace-nowrap">${escapeHtml(p.proto)}</td>
+          <td class="px-3 py-2 font-semibold text-slate-900 dark:text-white whitespace-nowrap">${escapeHtml(p.service)}</td>
+          <td class="px-3 py-2 text-slate-600 dark:text-slate-300">${escapeHtml(p.use)}</td>
+        </tr>
+      `).join('') : `<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">No matching ports</td></tr>`;
+    }
+
+    function renderOsiMap() {
+      const wrap = document.getElementById('osi-list');
+      if (!wrap || wrap.children.length > 0) return;
+      wrap.innerHTML = OSI_LAYERS.map(l => `
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-2.5 flex items-start gap-3">
+          <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">L${l.num}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(l.name)}</span>
+              <span class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${escapeHtml(l.pdu)}</span>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${escapeHtml(l.detail)}</p>
+            <p class="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">Check: ${escapeHtml(l.check)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 8. EVENT LISTENERS
+    // =========================================================
+    function bindEvents() {
+      // Tab switching (desktop & mobile)
+      document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+
+      // Cross-search banner button
+      document.getElementById('cross-search-btn').addEventListener('click', (e) => {
+        const target = e.currentTarget.dataset.targetTab;
+        if (target) {
+          state.activeTab = target;
+          render();
+        }
+      });
+
+      // Search input
+      const searchInput = document.getElementById('search-input');
+      searchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        if (state.activeTab === 'ccna-tools' && state.searchQuery.trim()) {
+          state.activeTab = 'problems';
+        }
+        render();
+      });
+
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        state.searchQuery = '';
+        searchInput.value = '';
+        searchInput.focus();
+        render();
+      });
+
+      // Quick symptom chips
+      document.getElementById('quick-chips').addEventListener('click', (e) => {
+        const btn = e.target.closest('.quick-chip');
+        if (!btn) return;
+        state.searchQuery = btn.dataset.query;
+        searchInput.value = state.searchQuery;
+        state.selectedCategory = 'All';
+        if (state.activeTab === 'saved') state.activeTab = 'problems';
+        render();
+      });
+
+      // Category pills
+      document.getElementById('category-pills').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-pill');
+        if (!btn) return;
+        state.selectedCategory = btn.dataset.category;
+        render();
+      });
+
+      // Shell filter
+      document.getElementById('shell-filter').addEventListener('change', (e) => {
+        state.shellFilter = e.target.value;
+        render();
+      });
+
+      // Admin-only filter
+      document.getElementById('toggle-admin-only').addEventListener('change', (e) => {
+        state.adminOnly = e.target.checked;
+        render();
+      });
+
+      // CCNA Tools listeners
+      document.getElementById('subnet-ip').addEventListener('input', renderSubnetCalculator);
+      document.getElementById('subnet-cidr').addEventListener('change', renderSubnetCalculator);
+      document.getElementById('btn-copy-subnet').addEventListener('click', () => {
+        if (!lastSubnetSummary) {
+          showToast('Enter a valid IPv4 address first.', 'error');
+          return;
+        }
+        copyText(lastSubnetSummary, 'Subnet summary copied!');
+      });
+      document.getElementById('port-filter').addEventListener('input', renderPortsTable);
+
+      // Empty state buttons
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        state.searchQuery = '';
+        state.selectedCategory = 'All';
+        state.shellFilter = 'All';
+        state.adminOnly = false;
+        searchInput.value = '';
+        document.getElementById('shell-filter').value = 'All';
+        document.getElementById('toggle-admin-only').checked = false;
+        render();
+      });
+
+      document.getElementById('btn-empty-add').addEventListener('click', () => {
+        openAddModal(state.activeTab === 'commands' ? 'command' : 'problem');
+      });
+
+      // Theme toggle
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        savePersistedState();
+      });
+
+      // Delegated clicks inside main content
+      document.querySelector('main').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+
+        if (action === 'copy-cmd') {
+          e.stopPropagation();
+          copyText(btn.dataset.cmd, 'Command copied!');
+        } else if (action === 'open-problem') {
+          openProblemModal(btn.dataset.id);
+        } else if (action === 'bookmark-problem') {
+          e.stopPropagation();
+          toggleBookmark('problems', btn.dataset.id);
+        } else if (action === 'bookmark-command') {
+          e.stopPropagation();
+          toggleBookmark('commands', btn.dataset.id);
+        } else if (action === 'delete-custom-command') {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          state.customCommands = state.customCommands.filter(c => c.id !== id);
+          state.bookmarks.commands = state.bookmarks.commands.filter(x => x !== id);
+          savePersistedState();
+          render();
+          showToast('Custom command removed.');
+        }
+      });
+
+      // Problem modal actions
+      document.getElementById('btn-close-problem-modal').addEventListener('click', closeProblemModal);
+      document.getElementById('problem-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'problem-modal') closeProblemModal();
+      });
+
+      document.getElementById('modal-steps-container').addEventListener('click', (e) => {
+        const copyBtn = e.target.closest('[data-action="copy-cmd"]');
+        if (copyBtn) {
+          copyText(copyBtn.dataset.cmd, 'Command copied!');
+        }
+      });
+
+      document.getElementById('modal-steps-container').addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-action="toggle-step"]');
+        if (!cb || !state.activeModalProblemId) return;
+        const idx = Number(cb.dataset.stepIndex);
+        const list = new Set(state.checkedSteps[state.activeModalProblemId] || []);
+        if (cb.checked) list.add(idx);
+        else list.delete(idx);
+        state.checkedSteps[state.activeModalProblemId] = Array.from(list);
+        savePersistedState();
+        const prob = getAllProblems().find(p => p.id === state.activeModalProblemId);
+        if (prob) renderProblemModalContent(prob);
+      });
+
+      document.getElementById('btn-reset-steps').addEventListener('click', () => {
+        if (!state.activeModalProblemId) return;
+        state.checkedSteps[state.activeModalProblemId] = [];
+        savePersistedState();
+        const prob = getAllProblems().find(p => p.id === state.activeModalProblemId);
+        if (prob) renderProblemModalContent(prob);
+        showToast('Checklist reset.');
+      });
+
+      document.getElementById('btn-copy-all-cmds').addEventListener('click', () => {
+        const prob = getAllProblems().find(p => p.id === state.activeModalProblemId);
+        if (!prob) return;
+        const cmds = prob.steps.map(s => s.cmd).filter(Boolean);
+        if (!cmds.length) {
+          showToast('No commands in this guide.', 'error');
+          return;
+        }
+        copyText(cmds.join('\n'), `Copied ${cmds.length} commands!`);
+      });
+
+      document.getElementById('btn-copy-ticket-notes').addEventListener('click', () => {
+        const prob = getAllProblems().find(p => p.id === state.activeModalProblemId);
+        if (!prob) return;
+        const checked = state.checkedSteps[prob.id] || [];
+        const lines = [
+          `Issue: ${prob.title} (${prob.category})`,
+          `Troubleshooting Steps Taken:`
+        ];
+        prob.steps.forEach((s, i) => {
+          const mark = checked.includes(i) ? '[x]' : '[ ]';
+          lines.push(`${mark} Step ${i + 1}: ${s.text}${s.cmd ? ` | CMD: ${s.cmd}` : ''}`);
+        });
+        copyText(lines.join('\n'), 'Ticket resolution notes copied!');
+      });
+
+      document.getElementById('btn-modal-bookmark').addEventListener('click', () => {
+        if (!state.activeModalProblemId) return;
+        toggleBookmark('problems', state.activeModalProblemId);
+        const prob = getAllProblems().find(p => p.id === state.activeModalProblemId);
+        if (prob) renderProblemModalContent(prob);
+      });
+
+      document.getElementById('btn-modal-delete-custom').addEventListener('click', () => {
+        if (!state.activeModalProblemId) return;
+        const id = state.activeModalProblemId;
+        state.customProblems = state.customProblems.filter(p => p.id !== id);
+        state.bookmarks.problems = state.bookmarks.problems.filter(x => x !== id);
+        delete state.checkedSteps[id];
+        savePersistedState();
+        closeProblemModal();
+        showToast('Custom guide deleted.');
+      });
+
+      // Add Custom Modal
+      document.getElementById('btn-open-add').addEventListener('click', () => openAddModal('problem'));
+      document.getElementById('btn-close-add-modal').addEventListener('click', closeAddModal);
+      document.getElementById('btn-cancel-prob').addEventListener('click', closeAddModal);
+      document.getElementById('btn-cancel-cmd').addEventListener('click', closeAddModal);
+      document.getElementById('add-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'add-modal') closeAddModal();
+      });
+
+      document.getElementById('add-type-problem').addEventListener('click', () => {
+        state.addModalType = 'problem';
+        syncAddModalType();
+      });
+      document.getElementById('add-type-command').addEventListener('click', () => {
+        state.addModalType = 'command';
+        syncAddModalType();
+      });
+
+      document.getElementById('form-add-problem').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('input-prob-title').value.trim();
+        const category = document.getElementById('input-prob-category').value;
+        const time = document.getElementById('input-prob-time').value.trim() || '5 min';
+        const summary = document.getElementById('input-prob-summary').value.trim();
+        const rawSteps = document.getElementById('input-prob-steps').value.split('\n').map(l => l.trim()).filter(Boolean);
+
+        if (!title || !summary || !rawSteps.length) return;
+
+        const steps = rawSteps.map(line => {
+          const parts = line.split('|');
+          return {
+            text: parts[0].trim(),
+            cmd: parts[1] ? parts.slice(1).join('|').trim() : '',
+            admin: false
+          };
+        });
+
+        const newProb = {
+          id: 'custom-prob-' + Date.now(),
+          title,
+          category,
+          time,
+          severity: 'Medium',
+          summary,
+          keywords: [title.toLowerCase(), category.toLowerCase()],
+          steps,
+          isCustom: true
+        };
+
+        state.customProblems.unshift(newProb);
+        savePersistedState();
+        e.target.reset();
+        closeAddModal();
+        state.activeTab = 'problems';
+        state.selectedCategory = 'All';
+        render();
+        showToast('Custom troubleshooting guide added!');
+      });
+
+      document.getElementById('form-add-command').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const code = document.getElementById('input-cmd-code').value.trim();
+        const category = document.getElementById('input-cmd-category').value;
+        const shell = document.getElementById('input-cmd-shell').value;
+        const desc = document.getElementById('input-cmd-desc').value.trim();
+        const admin = document.getElementById('input-cmd-admin').checked;
+
+        if (!code || !desc) return;
+
+        const newCmd = {
+          id: 'custom-cmd-' + Date.now(),
+          code,
+          category,
+          shell,
+          admin,
+          desc,
+          isCustom: true
+        };
+
+        state.customCommands.unshift(newCmd);
+        savePersistedState();
+        e.target.reset();
+        closeAddModal();
+        state.activeTab = 'commands';
+        state.selectedCategory = 'All';
+        render();
+        showToast('Custom command added!');
+      });
+
+      // Export / Import JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          bookmarks: state.bookmarks,
+          customProblems: state.customProblems,
+          customCommands: state.customCommands
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'it-support-toolkit-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Toolkit exported as JSON!');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(data.customProblems)) {
+              const existingIds = new Set(state.customProblems.map(p => p.id));
+              data.customProblems.forEach(p => {
+                if (p && p.id && p.title && !existingIds.has(p.id)) {
+                  state.customProblems.push({ ...p, isCustom: true });
+                }
+              });
+            }
+            if (Array.isArray(data.customCommands)) {
+              const existingIds = new Set(state.customCommands.map(c => c.id));
+              data.customCommands.forEach(c => {
+                if (c && c.id && c.code && !existingIds.has(c.id)) {
+                  state.customCommands.push({ ...c, isCustom: true });
+                }
+              });
+            }
+            if (data.bookmarks) {
+              if (Array.isArray(data.bookmarks.problems)) {
+                state.bookmarks.problems = Array.from(new Set([...state.bookmarks.problems, ...data.bookmarks.problems]));
+              }
+              if (Array.isArray(data.bookmarks.commands)) {
+                state.bookmarks.commands = Array.from(new Set([...state.bookmarks.commands, ...data.bookmarks.commands]));
+              }
+            }
+            savePersistedState();
+            render();
+            showToast('Toolkit imported successfully!');
+          } catch (err) {
+            showToast('Invalid JSON backup file.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Keyboard shortcuts: "/" focuses search, "Escape" closes modals or clears search
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (e.key === '/' && !isTyping) {
+          e.preventDefault();
+          searchInput.focus();
+        } else if (e.key === 'Escape') {
+          if (!document.getElementById('problem-modal').classList.contains('hidden')) {
+            closeProblemModal();
+          } else if (!document.getElementById('add-modal').classList.contains('hidden')) {
+            closeAddModal();
+          } else if (state.searchQuery) {
+            state.searchQuery = '';
+            searchInput.value = '';
+            render();
+          }
+        }
+      });
+    }
+
+    function toggleBookmark(type, id) {
+      const list = state.bookmarks[type];
+      const idx = list.indexOf(id);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        showToast('Removed from My Toolkit.');
+      } else {
+        list.push(id);
+        showToast('Saved to My Toolkit!');
+      }
+      savePersistedState();
+      render();
+    }
+
+    // =========================================================
+    // 9. INIT
+    // =========================================================
+    loadPersistedState();
+    applyTheme();
+    bindEvents();
+    render();
+  </script>
+</body>
+</html>
